@@ -24,7 +24,7 @@
 <body>
   <a class="skip" href="#flags" data-i18n="skip">Skip to flags</a>
   <aside class="banner" aria-label="Advisory notice" data-i18n-attr="aria-label:bannerLabel"><p data-i18n-html="banner"><strong>Advisory discussion aid.</strong>
-    A small statistical model marks passages for a closer look. On documents it had not seen, about six in ten of its flags matched what annotators had marked, and it found about two in three of what they marked.
+    A small statistical model marks passages for a closer look. On documents it had not seen, about six in ten of its flags matched what AI annotators had marked, and it found about two in three of what they marked.
     It decides nothing and does not assess people. Every flag needs a human reviewer.</p>
     <button type="button" class="ctl-btn ctl-lang" id="lang-toggle" aria-label="Switch to Swedish, SV" title="Switch to Swedish" data-i18n-attr="aria-label:langSwitchName;title:langSwitch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="ctl-code" lang="sv">SV</span></button>
   </aside>
@@ -50,14 +50,16 @@
             <option value="eu" data-i18n="sampleEu">EU real: AI Act Articles 14 and 86</option>
           </select></span>
         <button id="load-sample" type="button" data-i18n="loadSample">Load sample</button>
+        <label class="file open-file"><span data-i18n="openFile">Open a file</span> <small data-i18n="fileTypes">.txt, .md, .html, .docx or .pdf</small> <input id="file" type="file" accept=".txt,.md,.markdown,.html,.htm,.docx,.pdf,text/plain,text/markdown,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+        <button id="clear" type="button" class="danger" hidden data-i18n="clear">Clear review</button>
+      </div>
+      <div class="row">
         <span class="sample-pick"><label for="level" data-i18n="sensitivity">Sensitivity</label>
           <select id="level" aria-describedby="level-hint">
             <option value="strict" data-i18n="levelStrict">Strict: fewer flags, more of them right</option>
             <option value="balanced" data-i18n="levelBalanced" selected>Balanced</option>
             <option value="broad" data-i18n="levelBroad">Broad: more flags, more of them wrong</option>
           </select></span>
-        <label class="file open-file"><span data-i18n="openFile">Open a file</span> <small data-i18n="fileTypes">.txt, .md, .html, .docx or .pdf</small> <input id="file" type="file" accept=".txt,.md,.markdown,.html,.htm,.docx,.pdf,text/plain,text/markdown,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
-        <button id="clear" type="button" class="danger" hidden data-i18n="clear">Clear review</button>
       </div>
       <p class="hint" id="level-hint" data-i18n="levelHint">Measured on 440 passages from 28 documents the model had not seen, against labels set by AI annotators: at the strict level 81% of the flags were right and 56% of the labelled concerns were found; balanced 64% and 71%; broad 46% and 79%.</p>
       <p class="hint" data-i18n="storageHint">Your text, decisions and notes are saved in this browser only (local storage) so they survive a reload. Use Clear review to remove them.</p>

@@ -9,6 +9,8 @@ import { diagnose } from "./diagnose.mjs";
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const pct = (x) => (x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%");
 const and = (a, word = "and") => a.slice(0, -1).join(", ") + ` ${word} ` + a[a.length - 1];
+const WORDS = { en: ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"], sv: ["Noll", "Ett", "Två", "Tre", "Fyra", "Fem", "Sex", "Sju", "Åtta", "Nio", "Tio", "Elva", "Tolv"] };
+const word = (n, lang) => WORDS[lang][n] || String(n);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 // ---------- numbers ----------
@@ -53,7 +55,7 @@ const row = (name, o) => [name, o.tp + o.fp, o.tp, o.fp, o.fn, pct(o.precision),
 
 const CAT = {
   en: { transparency: "Transparency", accountability: "Accountability", discrimination: "Discrimination", privacy: "Privacy", contestability: "Contestability", "human-oversight": "Human oversight", security: "Security", misuse: "Misuse" },
-  sv: { transparency: "Transparens", accountability: "Ansvar", discrimination: "Diskriminering", privacy: "Integritet", contestability: "Möjlighet att överklaga", "human-oversight": "Mänsklig kontroll", security: "Säkerhet", misuse: "Missbruk" },
+  sv: { transparency: "Transparens", accountability: "Ansvarsskyldighet", discrimination: "Diskriminering", privacy: "Integritet", contestability: "Möjlighet att ifrågasätta", "human-oversight": "Mänsklig kontroll", security: "Säkerhet", misuse: "Missbruk" },
 };
 
 const sources = (lang) => {
@@ -106,7 +108,7 @@ function english() {
       ["All", B.support, B.tp, B.fp, B.fn, pct(B.precision), pct(B.recall), pct(R.precision), pct(R.recall)])}
     <h3>Two things to know about this number</h3>
     <p><strong>The set was scored twice.</strong> The model was trained and committed, and test5 was then scored for the first time: 204 right, 113 false alarms, 82 missed. After that, one change was made. On the older development sets the model gave too much weight to headings and one-line passages, so a floor was added that keeps a very short passage from being weighed like a full paragraph. The floor was chosen on those older sets, not on test5. With it, test5 gives ${B.tp} right, ${B.fp} false alarms and ${B.fn} missed, which is the row in the table.</p>
-    <p><strong>${twins} test passages have a near-identical twin among the training passages.</strong> No training passage comes from a test document or from a document in the same family, but different documents quote the same laws: an article of the Law Enforcement Directive that repeats the GDPR, a definition from the AI Act cited in two inquiries. Without those ${twins} passages the model has precision ${pct(t5NoTwins.overall.precision)} and recall ${pct(t5NoTwins.overall.recall)}.</p>
+    <p><strong>${word(twins, "en")} test passages have a near-identical twin among the training passages.</strong> No training passage comes from a test document or from a document in the same family, but different documents quote the same laws: an article of the Law Enforcement Directive that repeats the GDPR, a definition from the AI Act cited in two inquiries. Without those ${word(twins, "en").toLowerCase()} passages the model has precision ${pct(t5NoTwins.overall.precision)} and recall ${pct(t5NoTwins.overall.recall)}.</p>
     <h3>How much the annotators agree</h3>
     <p>The three annotators had different instructions: one neutral, one told to leave a label out when in doubt, one told to give it when in doubt. Their agreement is high, and they share a model, so they agree more than three people would.</p>
     ${table(`Agreement between the three annotators on test5 (Fleiss' kappa)`, ["Category", "Kappa", "All three agree", "Majority says yes"],
@@ -181,7 +183,7 @@ function swedish() {
       ["Alla", B.support, B.tp, B.fp, B.fn, p(B.precision), p(B.recall), p(R.precision), p(R.recall)])}
     <h4>Två saker att känna till om siffran</h4>
     <p><strong>Mängden har mätts två gånger.</strong> Modellen tränades och checkades in, och sedan mättes test5 för första gången: 204 rätt, 113 falsklarm, 82 missade. Därefter gjordes en ändring. På de äldre utvecklingsmängderna lade modellen för stor vikt vid rubriker och enradiga stycken, så ett golv lades in som hindrar att ett mycket kort stycke vägs som ett helt stycke löptext. Golvet valdes på de äldre mängderna, inte på test5. Med golvet ger test5 ${B.tp} rätt, ${B.fp} falsklarm och ${B.fn} missade, och det är raden i tabellen.</p>
-    <p><strong>${twins} teststycken har en nästan identisk tvilling bland träningsstyckena.</strong> Inget träningsstycke kommer från ett testdokument eller från ett dokument i samma familj, men olika dokument citerar samma lagar: en artikel i brottsdatadirektivet som upprepar dataskyddsförordningen, en definition ur AI-förordningen som återges i två utredningar. Utan de ${twins} styckena har modellen precision ${p(t5NoTwins.overall.precision)} och täckning ${p(t5NoTwins.overall.recall)}.</p>
+    <p><strong>${word(twins, "sv")} teststycken har en nästan identisk tvilling bland träningsstyckena.</strong> Inget träningsstycke kommer från ett testdokument eller från ett dokument i samma familj, men olika dokument citerar samma lagar: en artikel i brottsdatadirektivet som upprepar dataskyddsförordningen, en definition ur AI-förordningen som återges i två utredningar. Utan de ${word(twins, "sv").toLowerCase()} styckena har modellen precision ${p(t5NoTwins.overall.precision)} och täckning ${p(t5NoTwins.overall.recall)}.</p>
     <h4>Hur överens bedömarna är</h4>
     <p>De tre bedömarna hade olika instruktioner: en neutral, en som skulle avstå vid tvekan och en som skulle märka vid tvekan. De är i hög grad överens, och eftersom de bygger på samma modell är de mer överens än tre människor skulle vara.</p>
     ${table("Överensstämmelse mellan de tre bedömarna på test5 (Fleiss kappa)", ["Kategori", "Kappa", "Alla tre överens", "Majoriteten säger ja"],
@@ -196,7 +198,7 @@ function swedish() {
     <h3>Varför nyckelordsreglerna slutade bli bättre</h3>
     <p>Fram till december 2026 var verktyget en lista med triggerord och kontextregler. Den justerades i fyra rundor. Varje runda höjde siffrorna på de mängder den justerades mot, upp till 87 % precision och 87 % täckning på utvecklingsmängden, och varje gång hamnade en ny mängd kring 45 till 50 % precision.</p>
     ${table("Nyckelordsreglerna, runda för runda", ["Mängd", "Bedömare", "Stycken", "Etiketter", "Precision", "Täckning", "Status"], HISTORY_SV.map((r) => r.map((v) => (typeof v === "string" && /^\d+%$/.test(v) ? v.replace("%", " %") : v))))}
-    <p>Felen på test3 och test4 visar varför fler regler inte hade hjälpt. Reglerna missade ${diag.fn} etiketter, och i ${diag.fnNoTerm} av de ${diag.fn} fallen innehöll stycket inget av kategorins triggerord: ett JO-beslut som kritiserar att automatiskt fattade beslut aldrig skickas till den enskildes ombud handlar om möjligheten att överklaga utan att använda ett enda ord på listan. De ${diag.fp} falsklarmen var spridda över ${diag.fpTerms.length} olika termer, och den största ("${diag.fpTerms[0][0]}") stod för ${diag.fpTerms[0][1]}. Det fanns ingen enskild regel att rätta.</p>
+    <p>Felen på test3 och test4 visar varför fler regler inte hade hjälpt. Reglerna missade ${diag.fn} etiketter, och i ${diag.fnNoTerm} av de ${diag.fn} fallen innehöll stycket inget av kategorins triggerord: ett JO-beslut som kritiserar att automatiskt fattade beslut aldrig skickas till den enskildes ombud handlar om möjligheten att överklaga utan att använda ett enda ord på listan. De ${diag.fp} falsklarmen var spridda över ${diag.fpTerms.length} olika termer, och den största (”${diag.fpTerms[0][0]}”) stod för ${diag.fpTerms[0][1]}. Det fanns ingen enskild regel att rätta.</p>
 
     <h3>Så fungerar modellen</h3>
     <p>För varje kategori har modellen en vikt för varje ord, ordpar och ordfragment på fyra bokstäver som den sett tillräckligt ofta, och för varje nyckelordsregel. Den lägger ihop vikterna för det som förekommer i ett stycke och flaggar kategorin när summan passerar en tröskel. De tre känslighetsnivåerna är tre trösklar. Eftersom modellen är en ren summa kan verktyget visa vilka ord som förde stycket över gränsen, och den körs i webbläsaren från en enda fil med tal.</p>
@@ -213,13 +215,13 @@ function swedish() {
     <h3>Var verktyget brister</h3>
     <ul>
       <li><strong>Missbruk missas för det mesta.</strong> På test5 hittade modellen ${cat(t5Model.balanced, "misuse").tp} av ${cat(t5Model.balanced, "misuse").support} etiketter för missbruk. De flesta som missades handlar om ändamål: personuppgifter eller ett uppdrag som utvidgas till nya användningar, med registerlagarnas och direktivens vanliga formuleringar.</li>
-      <li><strong>Flaggor för transparens är oftare fel än rätt.</strong> Precisionen är ${p(cat(t5Model.balanced, "transparency").precision)}. Mycket beror på svenska ord med två betydelser: "underrättelse" är både ett meddelande till en part och underrättelseverksamhet, och "sekretess" dyker upp överallt där myndigheter utbyter uppgifter.</li>
+      <li><strong>Flaggor för transparens är oftare fel än rätt.</strong> Precisionen är ${p(cat(t5Model.balanced, "transparency").precision)}. Mycket beror på svenska ord med två betydelser: ”underrättelse” är både ett meddelande till en part och underrättelseverksamhet, och ”sekretess” dyker upp överallt där myndigheter utbyter uppgifter.</li>
       <li><strong>Säkerhet och mänsklig kontroll</strong> har precision ${p(cat(t5Model.balanced, "security").precision)} och ${p(cat(t5Model.balanced, "human-oversight").precision)}: ungefär hälften av de flaggorna är falsklarm.</li>
       <li><strong>Modellen läser inte.</strong> En enskild bedömare stämmer med en annan bedömare med F1 mellan ${pairLow.replace("%", "")} och ${pairHigh.replace("%", " %")}. Modellen når ${p(B.f1)} mot deras majoritet. Skillnaden är läsning: modellen ser vilka ord som finns i stycket och kan inte skilja en lag som garanterar ett överklagande från ett beslut som tar bort det.</li>
       <li><strong>Text som inte liknar träningsdokumenten.</strong> Träningsstyckena är löptext ur svenska och engelska offentliga dokument. På domar och JO-beslut (test3, test4) är täckningen lägre, och rubriker, listor och andra språk ligger utanför det som mätts.</li>
       <li><strong>Etiketterna är en AI:s läsning av en skriven guide.</strong> De som arbetar med sådana här beslut, och de som berörs av dem, kan dra gränsen mellan ett omnämnande och ett problem på ett annat ställe.</li>
     </ul>
-    <p>Raden som visas ovanför varje grupp av flaggor i verktyget ("I korsvalideringen stämde N av M flaggor av det här slaget med bedömarna") kommer från korsvalideringen på träningsdokumenten och ändras med känslighetsnivån.</p>
+    <p>Raden som visas ovanför varje grupp av flaggor i verktyget (”I korsvalideringen stämde N av M flaggor av det här slaget med bedömarna”) kommer från korsvalideringen på träningsdokumenten och ändras med känslighetsnivån.</p>
 
     <h3>Källor till test5</h3>
     <p>Antal stycken inom parentes. Svenska offentliga dokument återges med stöd av 9 § upphovsrättslagen, innehåll från GOV.UK under Open Government Licence v3.0 och EU-dokument enligt kommissionens beslut 2011/833/EU. Träningsdokumenten finns förtecknade i <code>research/sources.json</code> och källorna till de äldre mängderna i deras JSON-filer i <code>prototype/eval/</code>.</p>

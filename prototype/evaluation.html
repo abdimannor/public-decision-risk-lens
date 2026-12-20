@@ -58,7 +58,7 @@
     </table></div>
     <h3>Two things to know about this number</h3>
     <p><strong>The set was scored twice.</strong> The model was trained and committed, and test5 was then scored for the first time: 204 right, 113 false alarms, 82 missed. After that, one change was made. On the older development sets the model gave too much weight to headings and one-line passages, so a floor was added that keeps a very short passage from being weighed like a full paragraph. The floor was chosen on those older sets, not on test5. With it, test5 gives 204 right, 115 false alarms and 82 missed, which is the row in the table.</p>
-    <p><strong>5 test passages have a near-identical twin among the training passages.</strong> No training passage comes from a test document or from a document in the same family, but different documents quote the same laws: an article of the Law Enforcement Directive that repeats the GDPR, a definition from the AI Act cited in two inquiries. Without those 5 passages the model has precision 65% and recall 71%.</p>
+    <p><strong>Five test passages have a near-identical twin among the training passages.</strong> No training passage comes from a test document or from a document in the same family, but different documents quote the same laws: an article of the Law Enforcement Directive that repeats the GDPR, a definition from the AI Act cited in two inquiries. Without those five passages the model has precision 65% and recall 71%.</p>
     <h3>How much the annotators agree</h3>
     <p>The three annotators had different instructions: one neutral, one told to leave a label out when in doubt, one told to give it when in doubt. Their agreement is high, and they share a model, so they agree more than three people would.</p>
     <div class="scroll" tabindex="0"><table>
@@ -161,10 +161,10 @@
       <caption>test5 per kategori, modellen på avvägd nivå, med nyckelordsreglerna som jämförelse</caption>
       <thead><tr><th>Kategori</th><th>Etiketter</th><th>Rätt</th><th>Falsklarm</th><th>Missade</th><th>Precision</th><th>Täckning</th><th>Nyckelord, precision</th><th>Nyckelord, täckning</th></tr></thead>
       <tbody><tr><th scope=row>Transparens</th><td>31</td><td>20</td><td>33</td><td>11</td><td>38 %</td><td>65 %</td><td>30 %</td><td>42 %</td></tr>
-      <tr><th scope=row>Ansvar</th><td>31</td><td>20</td><td>14</td><td>11</td><td>59 %</td><td>65 %</td><td>41 %</td><td>39 %</td></tr>
+      <tr><th scope=row>Ansvarsskyldighet</th><td>31</td><td>20</td><td>14</td><td>11</td><td>59 %</td><td>65 %</td><td>41 %</td><td>39 %</td></tr>
       <tr><th scope=row>Diskriminering</th><td>35</td><td>23</td><td>8</td><td>12</td><td>74 %</td><td>66 %</td><td>62 %</td><td>69 %</td></tr>
       <tr><th scope=row>Integritet</th><td>119</td><td>99</td><td>16</td><td>20</td><td>86 %</td><td>83 %</td><td>82 %</td><td>58 %</td></tr>
-      <tr><th scope=row>Möjlighet att överklaga</th><td>15</td><td>9</td><td>3</td><td>6</td><td>75 %</td><td>60 %</td><td>39 %</td><td>60 %</td></tr>
+      <tr><th scope=row>Möjlighet att ifrågasätta</th><td>15</td><td>9</td><td>3</td><td>6</td><td>75 %</td><td>60 %</td><td>39 %</td><td>60 %</td></tr>
       <tr><th scope=row>Mänsklig kontroll</th><td>21</td><td>19</td><td>20</td><td>2</td><td>49 %</td><td>90 %</td><td>38 %</td><td>57 %</td></tr>
       <tr><th scope=row>Säkerhet</th><td>19</td><td>12</td><td>16</td><td>7</td><td>43 %</td><td>63 %</td><td>40 %</td><td>53 %</td></tr>
       <tr><th scope=row>Missbruk</th><td>15</td><td>2</td><td>5</td><td>13</td><td>29 %</td><td>13 %</td><td>22 %</td><td>13 %</td></tr></tbody>
@@ -172,17 +172,17 @@
     </table></div>
     <h4>Två saker att känna till om siffran</h4>
     <p><strong>Mängden har mätts två gånger.</strong> Modellen tränades och checkades in, och sedan mättes test5 för första gången: 204 rätt, 113 falsklarm, 82 missade. Därefter gjordes en ändring. På de äldre utvecklingsmängderna lade modellen för stor vikt vid rubriker och enradiga stycken, så ett golv lades in som hindrar att ett mycket kort stycke vägs som ett helt stycke löptext. Golvet valdes på de äldre mängderna, inte på test5. Med golvet ger test5 204 rätt, 115 falsklarm och 82 missade, och det är raden i tabellen.</p>
-    <p><strong>5 teststycken har en nästan identisk tvilling bland träningsstyckena.</strong> Inget träningsstycke kommer från ett testdokument eller från ett dokument i samma familj, men olika dokument citerar samma lagar: en artikel i brottsdatadirektivet som upprepar dataskyddsförordningen, en definition ur AI-förordningen som återges i två utredningar. Utan de 5 styckena har modellen precision 65 % och täckning 71 %.</p>
+    <p><strong>Fem teststycken har en nästan identisk tvilling bland träningsstyckena.</strong> Inget träningsstycke kommer från ett testdokument eller från ett dokument i samma familj, men olika dokument citerar samma lagar: en artikel i brottsdatadirektivet som upprepar dataskyddsförordningen, en definition ur AI-förordningen som återges i två utredningar. Utan de fem styckena har modellen precision 65 % och täckning 71 %.</p>
     <h4>Hur överens bedömarna är</h4>
     <p>De tre bedömarna hade olika instruktioner: en neutral, en som skulle avstå vid tvekan och en som skulle märka vid tvekan. De är i hög grad överens, och eftersom de bygger på samma modell är de mer överens än tre människor skulle vara.</p>
     <div class="scroll" tabindex="0"><table>
       <caption>Överensstämmelse mellan de tre bedömarna på test5 (Fleiss kappa)</caption>
       <thead><tr><th>Kategori</th><th>Kappa</th><th>Alla tre överens</th><th>Majoriteten säger ja</th></tr></thead>
       <tbody><tr><th scope=row>Transparens</th><td>0,84</td><td>97 %</td><td>31</td></tr>
-      <tr><th scope=row>Ansvar</th><td>0,66</td><td>93 %</td><td>31</td></tr>
+      <tr><th scope=row>Ansvarsskyldighet</th><td>0,66</td><td>93 %</td><td>31</td></tr>
       <tr><th scope=row>Diskriminering</th><td>0,80</td><td>95 %</td><td>35</td></tr>
       <tr><th scope=row>Integritet</th><td>0,90</td><td>94 %</td><td>119</td></tr>
-      <tr><th scope=row>Möjlighet att överklaga</th><td>0,75</td><td>98 %</td><td>15</td></tr>
+      <tr><th scope=row>Möjlighet att ifrågasätta</th><td>0,75</td><td>98 %</td><td>15</td></tr>
       <tr><th scope=row>Mänsklig kontroll</th><td>0,84</td><td>98 %</td><td>21</td></tr>
       <tr><th scope=row>Säkerhet</th><td>0,83</td><td>98 %</td><td>19</td></tr>
       <tr><th scope=row>Missbruk</th><td>0,91</td><td>99 %</td><td>15</td></tr></tbody>
@@ -211,7 +211,7 @@
       <tr><th scope=row>test3 (9 dokument), mätt en gång</th><td>tre</td><td>30</td><td>40</td><td>48 %</td><td>63 %</td><td>ny</td></tr>
       <tr><th scope=row>test4 (8 dokument), mätt en gång</th><td>tre</td><td>30</td><td>47</td><td>45 %</td><td>57 %</td><td>ny</td></tr></tbody>
     </table></div>
-    <p>Felen på test3 och test4 visar varför fler regler inte hade hjälpt. Reglerna missade 34 etiketter, och i 32 av de 34 fallen innehöll stycket inget av kategorins triggerord: ett JO-beslut som kritiserar att automatiskt fattade beslut aldrig skickas till den enskildes ombud handlar om möjligheten att överklaga utan att använda ett enda ord på listan. De 58 falsklarmen var spridda över 30 olika termer, och den största ("automatiser") stod för 10. Det fanns ingen enskild regel att rätta.</p>
+    <p>Felen på test3 och test4 visar varför fler regler inte hade hjälpt. Reglerna missade 34 etiketter, och i 32 av de 34 fallen innehöll stycket inget av kategorins triggerord: ett JO-beslut som kritiserar att automatiskt fattade beslut aldrig skickas till den enskildes ombud handlar om möjligheten att överklaga utan att använda ett enda ord på listan. De 58 falsklarmen var spridda över 30 olika termer, och den största (”automatiser”) stod för 10. Det fanns ingen enskild regel att rätta.</p>
 
     <h3>Så fungerar modellen</h3>
     <p>För varje kategori har modellen en vikt för varje ord, ordpar och ordfragment på fyra bokstäver som den sett tillräckligt ofta, och för varje nyckelordsregel. Den lägger ihop vikterna för det som förekommer i ett stycke och flaggar kategorin när summan passerar en tröskel. De tre känslighetsnivåerna är tre trösklar. Eftersom modellen är en ren summa kan verktyget visa vilka ord som förde stycket över gränsen, och den körs i webbläsaren från en enda fil med tal.</p>
@@ -230,13 +230,13 @@
     <h3>Var verktyget brister</h3>
     <ul>
       <li><strong>Missbruk missas för det mesta.</strong> På test5 hittade modellen 2 av 15 etiketter för missbruk. De flesta som missades handlar om ändamål: personuppgifter eller ett uppdrag som utvidgas till nya användningar, med registerlagarnas och direktivens vanliga formuleringar.</li>
-      <li><strong>Flaggor för transparens är oftare fel än rätt.</strong> Precisionen är 38 %. Mycket beror på svenska ord med två betydelser: "underrättelse" är både ett meddelande till en part och underrättelseverksamhet, och "sekretess" dyker upp överallt där myndigheter utbyter uppgifter.</li>
+      <li><strong>Flaggor för transparens är oftare fel än rätt.</strong> Precisionen är 38 %. Mycket beror på svenska ord med två betydelser: ”underrättelse” är både ett meddelande till en part och underrättelseverksamhet, och ”sekretess” dyker upp överallt där myndigheter utbyter uppgifter.</li>
       <li><strong>Säkerhet och mänsklig kontroll</strong> har precision 43 % och 49 %: ungefär hälften av de flaggorna är falsklarm.</li>
       <li><strong>Modellen läser inte.</strong> En enskild bedömare stämmer med en annan bedömare med F1 mellan 82 och 89 %. Modellen når 67 % mot deras majoritet. Skillnaden är läsning: modellen ser vilka ord som finns i stycket och kan inte skilja en lag som garanterar ett överklagande från ett beslut som tar bort det.</li>
       <li><strong>Text som inte liknar träningsdokumenten.</strong> Träningsstyckena är löptext ur svenska och engelska offentliga dokument. På domar och JO-beslut (test3, test4) är täckningen lägre, och rubriker, listor och andra språk ligger utanför det som mätts.</li>
       <li><strong>Etiketterna är en AI:s läsning av en skriven guide.</strong> De som arbetar med sådana här beslut, och de som berörs av dem, kan dra gränsen mellan ett omnämnande och ett problem på ett annat ställe.</li>
     </ul>
-    <p>Raden som visas ovanför varje grupp av flaggor i verktyget ("I korsvalideringen stämde N av M flaggor av det här slaget med bedömarna") kommer från korsvalideringen på träningsdokumenten och ändras med känslighetsnivån.</p>
+    <p>Raden som visas ovanför varje grupp av flaggor i verktyget (”I korsvalideringen stämde N av M flaggor av det här slaget med bedömarna”) kommer från korsvalideringen på träningsdokumenten och ändras med känslighetsnivån.</p>
 
     <h3>Källor till test5</h3>
     <p>Antal stycken inom parentes. Svenska offentliga dokument återges med stöd av 9 § upphovsrättslagen, innehåll från GOV.UK under Open Government Licence v3.0 och EU-dokument enligt kommissionens beslut 2011/833/EU. Träningsdokumenten finns förtecknade i <code>research/sources.json</code> och källorna till de äldre mängderna i deras JSON-filer i <code>prototype/eval/</code>.</p>

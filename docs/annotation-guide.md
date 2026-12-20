@@ -86,7 +86,8 @@ Why: the tool exists so that a reviewer finds the passages where a decision's op
 
 - Read only the passage text and this guide. Do not run the engine while labelling, and commit labels before running an evaluation.
 - Record every changed label in `docs/relabel-log.md` with the rule used.
-- One annotator (an AI agent) has labelled all sets. There is no inter-annotator agreement and no check by a lawyer or domain expert yet.
+- Every label so far was set by an AI annotator working from this guide. The first sets (gold, heldout) have one annotator. test2 to test5 have three with different instructions (neutral, sceptical, inclusive), a label counts when two of three give it, and `npm run agreement` reports how much they agree. The 3,055 training passages have one annotator each. The prompt is in `research/annotator-prompt.md`.
+- No lawyer or domain expert has checked the labels. A blind sheet for a human check is in `labelling/`.
 
 ## Sammanfattning på svenska
 

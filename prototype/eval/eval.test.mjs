@@ -79,6 +79,12 @@ test("the old development sets still load and score", () => {
   }
 });
 
+test("the evaluation page is built from the current data (npm run eval:page)", async () => {
+  const { build } = await import("../../research/build_evaluation_page.mjs");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(readFileSync(new URL("../evaluation.html", import.meta.url), "utf8"), build());
+});
+
 test("agreement between the three annotators recomputes as reported", () => {
   for (const [round, passages, kappa] of [["", 56, 0.93], ["test4", 30, 0.84], ["test5", 440, 0.84]]) {
     const r = agreement(round);

@@ -85,6 +85,17 @@ test("the evaluation page is built from the current data (npm run eval:page)", a
   assert.equal(readFileSync(new URL("../evaluation.html", import.meta.url), "utf8"), build());
 });
 
+test("the README's test5 table is the measured one", async () => {
+  const { readFileSync } = await import("node:fs");
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  const pct = (x) => Math.round(x * 100) + "%";
+  const line = (name, o) => `| ${name} | ${o.tp + o.fp} | ${o.tp} | ${o.fp} | ${o.fn} | ${pct(o.precision)} | ${pct(o.recall)} |`;
+  for (const [name, options] of [["Keyword rules alone, as the tool was before", { keywords: true }], ["Detector, strict level", { level: "strict" }],
+    ["Detector, balanced level (default)", {}], ["Detector, broad level", { level: "broad" }]]) {
+    assert.ok(readme.includes(line(name, at("test5", options))), line(name, at("test5", options)));
+  }
+});
+
 test("agreement between the three annotators recomputes as reported", () => {
   for (const [round, passages, kappa] of [["", 56, 0.93], ["test4", 30, 0.84], ["test5", 440, 0.84]]) {
     const r = agreement(round);

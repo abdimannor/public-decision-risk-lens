@@ -1,0 +1,1118 @@
+[
+ {
+  "id": "HEB58",
+  "family": "etnisk-diskriminering",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Etnisk diskriminering – statens arbete för att motverka risker vid myndigheters beslut",
+  "url": "https://data.riksdagen.se/dokument/HEB58.html",
+  "split": "train"
+ },
+ {
+  "id": "HD03308",
+  "family": "etnisk-diskriminering",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Riksrevisionens rapport om statens arbete för att motverka risker för etnisk diskriminering vid myndigheters beslut",
+  "url": "https://data.riksdagen.se/dokument/HD03308.html",
+  "split": "train"
+ },
+ {
+  "id": "HE01AU3",
+  "family": "etnisk-diskriminering",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Riksrevisionens rapport om statens arbete för att motverka risker för etnisk diskriminering vid myndigheters beslut",
+  "url": "https://data.riksdagen.se/dokument/HE01AU3.html",
+  "split": "train"
+ },
+ {
+  "id": "H703196",
+  "family": "lantbruk-automatiserat",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ändrade regler för taxering av lantbruksenheter och för automatiserat beslutsfattande vid fastighetstaxeringen",
+  "url": "https://data.riksdagen.se/dokument/H703196.html",
+  "split": "train"
+ },
+ {
+  "id": "H801SkU3",
+  "family": "lantbruk-automatiserat",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ändrade regler för taxering av lantbruksenheter och för automatiserat beslutsfattande vid fastighetstaxeringen",
+  "url": "https://data.riksdagen.se/dokument/H801SkU3.html",
+  "split": "train"
+ },
+ {
+  "id": "H903125",
+  "family": "kommunala-beslut",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Val och beslut i kommuner och regioner",
+  "url": "https://data.riksdagen.se/dokument/H903125.html",
+  "split": "train"
+ },
+ {
+  "id": "H901KU36",
+  "family": "kommunala-beslut",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Val och beslut i kommuner och regioner",
+  "url": "https://data.riksdagen.se/dokument/H901KU36.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB44",
+  "family": "fk-brott",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "En brottsbekämpande verksamhet hos Försäkringskassan ",
+  "url": "https://data.riksdagen.se/dokument/HEB44.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB48",
+  "family": "socialforsakring-sanktioner",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Administrativa sanktioner i socialförsäkringen",
+  "url": "https://data.riksdagen.se/dokument/HDB48.html",
+  "split": "train"
+ },
+ {
+  "id": "HBB421",
+  "family": "kriminalvard-personuppgifter",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "En modern lagstiftning för Kriminal­vårdens person­uppgifts­behandling",
+  "url": "https://data.riksdagen.se/dokument/HBB421.html",
+  "split": "test"
+ },
+ {
+  "id": "HCB411",
+  "family": "kamera-polis",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Förbättrade möjligheter för polisen att använda kamerabevakning",
+  "url": "https://data.riksdagen.se/dokument/HCB411.html",
+  "split": "train"
+ },
+ {
+  "id": "HCB327",
+  "family": "kamera-offentlig",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Kamerabevakning i offentlig verksamhet - lättnader och utökade möjligheter",
+  "url": "https://data.riksdagen.se/dokument/HCB327.html",
+  "split": "train"
+ },
+ {
+  "id": "H701JuU36",
+  "family": "kamera-kollektivtrafik",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Kamerabevakning i kollektivtrafik och apotek - ett enklare förfarande",
+  "url": "https://data.riksdagen.se/dokument/H701JuU36.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB47",
+  "family": "ai-ansiktsigenkanning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Polisens användning av AI för ansiktsigenkänning i realtid",
+  "url": "https://data.riksdagen.se/dokument/HDB47.html",
+  "split": "train"
+ },
+ {
+  "id": "HD03150",
+  "family": "ai-ansiktsigenkanning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Polisens användning av AI för ansiktsigenkänning i realtid",
+  "url": "https://data.riksdagen.se/dokument/HD03150.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB432",
+  "family": "ai-biometri-efterhand",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Polisens och Tullverkets användning av AI för biometrisk fjärridentifiering i efterhand ",
+  "url": "https://data.riksdagen.se/dokument/HDB432.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB3101",
+  "family": "ai-forordningen",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Anpassningar till AI-förordningen ",
+  "url": "https://data.riksdagen.se/dokument/HDB3101.html",
+  "split": "test"
+ },
+ {
+  "id": "HDB312",
+  "family": "ai-kommissionen",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "AI-kommissionens Färdplan för Sverige",
+  "url": "https://data.riksdagen.se/dokument/HDB312.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB344",
+  "family": "datadelning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "En stärkt förmåga till modern datadelning - integritetsfrämjande teknik i offentlig förvaltning",
+  "url": "https://data.riksdagen.se/dokument/HEB344.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB3108",
+  "family": "datalyft-fusk",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ett datalyft mot fel, fusk och frånvaro",
+  "url": "https://data.riksdagen.se/dokument/HDB3108.html",
+  "split": "train"
+ },
+ {
+  "id": "H8B335",
+  "family": "felaktiga-utbetalningar",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Kontroll för ökad tilltro - en ny myndighet för att förebygga, förhindra och upptäcka felaktiga utbetalningar från välfärdssystemen",
+  "url": "https://data.riksdagen.se/dokument/H8B335.html",
+  "split": "train"
+ },
+ {
+  "id": "HA01FiU35",
+  "family": "felaktiga-utbetalningar",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Utbetalningsmyndigheten",
+  "url": "https://data.riksdagen.se/dokument/HA01FiU35.html",
+  "split": "train"
+ },
+ {
+  "id": "HA0341",
+  "family": "skatteverket-urval",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Bättre möjligheter för Skatteverket att göra dataanalyser och urval i folkbokföringsverksamheten",
+  "url": "https://data.riksdagen.se/dokument/HA0341.html",
+  "split": "train"
+ },
+ {
+  "id": "HA01SkU8",
+  "family": "skatteverket-urval",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Bättre möjligheter för Skatteverket att göra dataanalyser och urval i folkbokföringsverksamheten",
+  "url": "https://data.riksdagen.se/dokument/HA01SkU8.html",
+  "split": "train"
+ },
+ {
+  "id": "HCB363",
+  "family": "informationsutbyte",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ökat informationsutbyte mellan myndigheter ",
+  "url": "https://data.riksdagen.se/dokument/HCB363.html",
+  "split": "train"
+ },
+ {
+  "id": "HC03180",
+  "family": "informationsutbyte",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ökat informationsutbyte mellan myndigheter – en ny sekretessbrytande bestämmelse",
+  "url": "https://data.riksdagen.se/dokument/HC03180.html",
+  "split": "train"
+ },
+ {
+  "id": "HD01KU6",
+  "family": "informationsutbyte",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ökat informationsutbyte mellan myndigheter – en ny sekretessbrytande bestämmelse",
+  "url": "https://data.riksdagen.se/dokument/HD01KU6.html",
+  "split": "train"
+ },
+ {
+  "id": "HC03145",
+  "family": "af-kommuner",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Förbättrat informationsutbyte mellan Arbetsförmedlingen och kommuner",
+  "url": "https://data.riksdagen.se/dokument/HC03145.html",
+  "split": "train"
+ },
+ {
+  "id": "HCB48",
+  "family": "af-kommuner",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Förbättrat informationsutbyte mellan Arbetsförmedlingen och kommuner",
+  "url": "https://data.riksdagen.se/dokument/HCB48.html",
+  "split": "train"
+ },
+ {
+  "id": "HD03192",
+  "family": "skolor-brott",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Överlämnande av uppgifter mellan skolor i brottsförebyggande syfte",
+  "url": "https://data.riksdagen.se/dokument/HD03192.html",
+  "split": "test"
+ },
+ {
+  "id": "H6B435",
+  "family": "polis-signalspaning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Polisens tillgång till uppgifter från signalspaning ",
+  "url": "https://data.riksdagen.se/dokument/H6B435.html",
+  "split": "test"
+ },
+ {
+  "id": "HDB349",
+  "family": "sapo-personuppgifter",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Säkerhetspolisens behandling av personuppgifter",
+  "url": "https://data.riksdagen.se/dokument/HDB349.html",
+  "split": "train"
+ },
+ {
+  "id": "HBB413",
+  "family": "isf-registerlag",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "En registerlag för Inspektionen för socialförsäkringen",
+  "url": "https://data.riksdagen.se/dokument/HBB413.html",
+  "split": "test"
+ },
+ {
+  "id": "HBB410",
+  "family": "vardanalys-registerlag",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "En registerlag för Myndigheten för vård- och omsorgsanalys",
+  "url": "https://data.riksdagen.se/dokument/HBB410.html",
+  "split": "train"
+ },
+ {
+  "id": "HBB415",
+  "family": "socialtjanst-brott",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Fler verktyg i socialtjänsternas arbete för att förebygga brott och stärka skyddet för barn",
+  "url": "https://data.riksdagen.se/dokument/HBB415.html",
+  "split": "test"
+ },
+ {
+  "id": "H503298",
+  "family": "forskning-personuppgifter",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Behandling av personuppgifter för forskningsändamål",
+  "url": "https://data.riksdagen.se/dokument/H503298.html",
+  "split": "train"
+ },
+ {
+  "id": "H503218",
+  "family": "utbildning-personuppgifter",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Behandling av personuppgifter på utbildningsområdet",
+  "url": "https://data.riksdagen.se/dokument/H503218.html",
+  "split": "train"
+ },
+ {
+  "id": "HD0392",
+  "family": "stallforetradare",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Ett ställföreträdarskap att lita på",
+  "url": "https://data.riksdagen.se/dokument/HD0392.html",
+  "split": "test"
+ },
+ {
+  "id": "HEB512",
+  "family": "sgi",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Fastställande av SGI – process, organisation och styrning",
+  "url": "https://data.riksdagen.se/dokument/HEB512.html",
+  "split": "test"
+ },
+ {
+  "id": "HCB512",
+  "family": "identitet",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Vem där - fastställande av identitet vid statliga myndigheter",
+  "url": "https://data.riksdagen.se/dokument/HCB512.html",
+  "split": "train"
+ },
+ {
+  "id": "H7B512",
+  "family": "tullkontroll",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Tullverkets kontroll – en träffsäker verksamhet?",
+  "url": "https://data.riksdagen.se/dokument/H7B512.html",
+  "split": "train"
+ },
+ {
+  "id": "H70335",
+  "family": "tullkontroll",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Riksrevisionens rapport om Tullverkets kontroll",
+  "url": "https://data.riksdagen.se/dokument/H70335.html",
+  "split": "train"
+ },
+ {
+  "id": "HDB510",
+  "family": "urval-hogskolan",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Urval till högskolan - urvalsgrunder, platsfördelning och tillämpning",
+  "url": "https://data.riksdagen.se/dokument/HDB510.html",
+  "split": "train"
+ },
+ {
+  "id": "HD0340",
+  "family": "urval-hogskolan",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Riksrevisionens rapport om urval till högskolan – urvalsgrunder, platsfördelning och tillämpning",
+  "url": "https://data.riksdagen.se/dokument/HD0340.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB529",
+  "family": "it-system",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "It-system i staten – inköp, utveckling och förvaltning",
+  "url": "https://data.riksdagen.se/dokument/HEB529.html",
+  "split": "train"
+ },
+ {
+  "id": "H7B528",
+  "family": "it-foraldrade",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Föråldrade it-system – hinder för en effektiv digitalisering",
+  "url": "https://data.riksdagen.se/dokument/H7B528.html",
+  "split": "test"
+ },
+ {
+  "id": "H4B514",
+  "family": "digitalisering-forvaltning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Den offentliga förvaltningens digitalisering – En enklare, öppnare och effektivare förvaltning?",
+  "url": "https://data.riksdagen.se/dokument/H4B514.html",
+  "split": "train"
+ },
+ {
+  "id": "H40354",
+  "family": "digitalisering-forvaltning",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Riksrevisionens rapport om den offentliga förvaltningens digitalisering",
+  "url": "https://data.riksdagen.se/dokument/H40354.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB52",
+  "family": "sprakhinder",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Att överbrygga språkhinder – handläggning av ärenden där den enskilde inte behärskar svenska",
+  "url": "https://data.riksdagen.se/dokument/HEB52.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB513",
+  "family": "sakerhetsarenden-migration",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Hanteringen av säkerhetsärenden på migrationsområdet",
+  "url": "https://data.riksdagen.se/dokument/HEB513.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB517",
+  "family": "forsakringskassan-eu",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Försäkringskassans hantering av förmåner för familjer som bor eller arbetar i olika EU-länder",
+  "url": "https://data.riksdagen.se/dokument/HEB517.html",
+  "split": "train"
+ },
+ {
+  "id": "HEB510",
+  "family": "kronofogden",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Kronofogdens indrivning av skulder",
+  "url": "https://data.riksdagen.se/dokument/HEB510.html",
+  "split": "test"
+ },
+ {
+  "id": "H5B325",
+  "family": "samlad-kunskap",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Samlad kunskap - stärkt handläggning",
+  "url": "https://data.riksdagen.se/dokument/H5B325.html",
+  "split": "train"
+ },
+ {
+  "id": "H4B385",
+  "family": "digitaliseringens-effekter",
+  "lang": "sv",
+  "kind": "riksdag",
+  "title": "Digitaliseringens effekter på individ och samhälle",
+  "url": "https://data.riksdagen.se/dokument/H4B385.html",
+  "split": "train"
+ },
+ {
+  "id": "32016R0679",
+  "family": "gdpr",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32016R0679",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679",
+  "split": "train"
+ },
+ {
+  "id": "32016L0680",
+  "family": "led",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32016L0680",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016L0680",
+  "split": "test"
+ },
+ {
+  "id": "32022R2065",
+  "family": "dsa",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32022R2065",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065",
+  "split": "test"
+ },
+ {
+  "id": "32024L2831",
+  "family": "platform-work",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32024L2831",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L2831",
+  "split": "train"
+ },
+ {
+  "id": "32022R0868",
+  "family": "data-governance",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32022R0868",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0868",
+  "split": "train"
+ },
+ {
+  "id": "32024R0903",
+  "family": "interoperable-europe",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32024R0903",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R0903",
+  "split": "train"
+ },
+ {
+  "id": "32023L2225",
+  "family": "eba-credit",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32023L2225",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L2225",
+  "split": "train"
+ },
+ {
+  "id": "32024R0900",
+  "family": "political-advertising",
+  "lang": "en",
+  "kind": "eu",
+  "title": "CELEX 32024R0900",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R0900",
+  "split": "train"
+ },
+ {
+  "id": "uk-adm-framework",
+  "family": "uk-adm-framework",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Ethics, Transparency and Accountability Framework for Automated Decision-Making",
+  "url": "https://www.gov.uk/government/publications/ethics-transparency-and-accountability-framework-for-automated-decision-making/ethics-transparency-and-accountability-framework-for-automated-decision-making",
+  "split": "train"
+ },
+ {
+  "id": "uk-ai-procurement",
+  "family": "uk-ai-procurement",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Guidelines for AI procurement",
+  "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+  "split": "train"
+ },
+ {
+  "id": "uk-ai-ethics-safety",
+  "family": "uk-ai-ethics-safety",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Understanding artificial intelligence ethics and safety",
+  "url": "https://www.gov.uk/guidance/understanding-artificial-intelligence-ethics-and-safety",
+  "split": "train"
+ },
+ {
+  "id": "uk-data-ethics",
+  "family": "uk-data-ethics",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Data and AI Ethics Framework",
+  "url": "https://www.gov.uk/government/publications/data-ethics-framework/data-and-ai-ethics-framework",
+  "split": "test"
+ },
+ {
+  "id": "uk-cdei-bias",
+  "family": "uk-cdei-bias",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Review into bias in algorithmic decision-making",
+  "url": "https://www.gov.uk/government/publications/cdei-publishes-review-into-bias-in-algorithmic-decision-making/main-report-cdei-review-into-bias-in-algorithmic-decision-making",
+  "split": "test"
+ },
+ {
+  "id": "uk-ai-playbook",
+  "family": "uk-ai-playbook",
+  "lang": "en",
+  "kind": "govuk",
+  "title": "Artificial Intelligence Playbook for the UK Government (HTML)",
+  "url": "https://www.gov.uk/government/publications/ai-playbook-for-the-uk-government/artificial-intelligence-playbook-for-the-uk-government-html",
+  "split": "train"
+ },
+ {
+  "id": "atrs-cabinet-office-assist",
+  "family": "atrs-cabinet-office-assist",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Cabinet Office: Assist",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/cabinet-office-assist",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dsit-gov-dot-uk-chat",
+  "family": "atrs-dsit-gov-dot-uk-chat",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DSIT: GOV.UK Chat",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dsit-gov-dot-uk-chat",
+  "split": "train"
+ },
+ {
+  "id": "atrs-ico-chatbot",
+  "family": "atrs-ico-chatbot",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "ICO: Chatbot",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/ico-chatbot",
+  "split": "train"
+ },
+ {
+  "id": "atrs-warwickshire-county-council-domestic-epc-estimates",
+  "family": "atrs-warwickshire-county-council-domestic-epc-estimates",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Warwickshire County Council: Domestic EPC Estimates",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/warwickshire-county-council-domestic-epc-estimates",
+  "split": "train"
+ },
+ {
+  "id": "atrs-defra-ask-the-toolkit",
+  "family": "atrs-defra-ask-the-toolkit",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DEFRA: Ask the toolkit",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/defra-ask-the-toolkit",
+  "split": "train"
+ },
+ {
+  "id": "atrs-desnz-find-ways-to-save-energy-in-your-home",
+  "family": "atrs-desnz-find-ways-to-save-energy-in-your-home",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DESNZ: Find ways to save energy in your home",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/desnz-find-ways-to-save-energy-in-your-home",
+  "split": "train"
+ },
+ {
+  "id": "atrs-organisational-listening-tool",
+  "family": "atrs-organisational-listening-tool",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "HMRC: Organisational Listening Tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/organisational-listening-tool",
+  "split": "train"
+ },
+ {
+  "id": "atrs-welsh-government-dylun-a-content-design-assistant",
+  "family": "atrs-welsh-government-dylun-a-content-design-assistant",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Welsh Government: Dylun - A content design assistant",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/welsh-government-dylun-a-content-design-assistant",
+  "split": "train"
+ },
+ {
+  "id": "atrs-care-quality-commission-fees-calculator-application",
+  "family": "atrs-care-quality-commission-fees-calculator-application",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Care Quality Commission: Fees Calculator Application",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/care-quality-commission-fees-calculator-application",
+  "split": "test"
+ },
+ {
+  "id": "atrs-office-for-national-statistics-survey-assist",
+  "family": "atrs-office-for-national-statistics-survey-assist",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Office for National Statistics: Survey Assist",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/office-for-national-statistics-survey-assist",
+  "split": "train"
+ },
+ {
+  "id": "atrs-wilton-park-data-cleaning-tool",
+  "family": "atrs-wilton-park-data-cleaning-tool",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Wilton Park: Data Cleaning Tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/wilton-park-data-cleaning-tool",
+  "split": "train"
+ },
+ {
+  "id": "atrs-barnet-council-ami-chatbot",
+  "family": "atrs-barnet-council-ami-chatbot",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Barnet Council: Ami Chatbot",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/barnet-council-ami-chatbot",
+  "split": "train"
+ },
+ {
+  "id": "atrs-leeds-city-council-xylo-core",
+  "family": "atrs-leeds-city-council-xylo-core",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Leeds City Council: Xylo Core",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/leeds-city-council-xylo-core",
+  "split": "train"
+ },
+ {
+  "id": "atrs-hmpps-violence-in-prisons-estimator",
+  "family": "atrs-hmpps-violence-in-prisons-estimator",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "HMPPS: Violence in Prisons Estimator",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/hmpps-violence-in-prisons-estimator",
+  "split": "train"
+ },
+ {
+  "id": "atrs-cabinet-office-civil-service-verbal-and-numerical-tests",
+  "family": "atrs-cabinet-office-civil-service-verbal-and-numerical-tests",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Cabinet Office: Civil Service Verbal and Numerical Tests",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/cabinet-office-civil-service-verbal-and-numerical-tests",
+  "split": "test"
+ },
+ {
+  "id": "atrs-dbt-expenses-fraud-detector",
+  "family": "atrs-dbt-expenses-fraud-detector",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DBT: Expenses Fraud Detector",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dbt-expenses-fraud-detector",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dsit-succession-select",
+  "family": "atrs-dsit-succession-select",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DSIT: Succession Select",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dsit-succession-select",
+  "split": "train"
+ },
+ {
+  "id": "atrs-mining-remediation-authority-experian-commercial-delphi-scor",
+  "family": "atrs-mining-remediation-authority-experian-commercial-delphi-scor",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Mining Remediation Authority: Experian Commercial Delphi Score",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/mining-remediation-authority-experian-commercial-delphi-score",
+  "split": "test"
+ },
+ {
+  "id": "atrs-moj-polyai-slash-luna",
+  "family": "atrs-moj-polyai-slash-luna",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "MoJ: PolyAI / Luna",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/moj-polyai-slash-luna",
+  "split": "test"
+ },
+ {
+  "id": "atrs-bristol-city-council-not-in-education-employment-or-training",
+  "family": "atrs-bristol-city-council-not-in-education-employment-or-training",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Bristol City Council: Not In Education, Employment or Training Model",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/bristol-city-council-not-in-education-employment-or-training-model",
+  "split": "train"
+ },
+ {
+  "id": "atrs-hmt-modelling-policy-engine",
+  "family": "atrs-hmt-modelling-policy-engine",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "HMT: Policy Engine UK",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/hmt-modelling-policy-engine",
+  "split": "train"
+ },
+ {
+  "id": "atrs-money-and-pensions-service-mortgage-affordability-calculator",
+  "family": "atrs-money-and-pensions-service-mortgage-affordability-calculator",
+  "lang": "en",
+  "kind": "atrs",
+  "title": " Money and Pensions Service: Mortgage Affordability Calculator",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/money-and-pensions-service-mortgage-affordability-calculator",
+  "split": "train"
+ },
+ {
+  "id": "atrs-nhs-england-nhs-dot-uk-reviews-automoderation-tool",
+  "family": "atrs-nhs-england-nhs-dot-uk-reviews-automoderation-tool",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "NHS England: NHS.UK Reviews Automoderation Tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/nhs-england-nhs-dot-uk-reviews-automoderation-tool",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dsit-parlex",
+  "family": "atrs-dsit-parlex",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DSIT - Parlex",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dsit-parlex",
+  "split": "train"
+ },
+ {
+  "id": "atrs-nice-cochrane-randomised-controlled-trials-rct-classifier",
+  "family": "atrs-nice-cochrane-randomised-controlled-trials-rct-classifier",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "NICE: Cochrane Randomised Controlled Trials (RCT) Classifier",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/nice-cochrane-randomised-controlled-trials-rct-classifier",
+  "split": "test"
+ },
+ {
+  "id": "atrs-cafcass-genesys-chatbot",
+  "family": "atrs-cafcass-genesys-chatbot",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Cafcass: Genesys ChatBot",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/cafcass-genesys-chatbot",
+  "split": "train"
+ },
+ {
+  "id": "atrs-newcastle-city-council-aws-contact-centre-services-amazon-q-",
+  "family": "atrs-newcastle-city-council-aws-contact-centre-services-amazon-q-",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Newcastle City Council: AWS Contact Centre Services (Amazon Q and Contact Lens)",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/newcastle-city-council-aws-contact-centre-services-amazon-q-and-contact-lens",
+  "split": "train"
+ },
+ {
+  "id": "atrs-national-highways-highways-webchat",
+  "family": "atrs-national-highways-highways-webchat",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "National Highways: Highways Webchat ",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/national-highways-highways-webchat",
+  "split": "train"
+ },
+ {
+  "id": "atrs-hmrc-ask-security",
+  "family": "atrs-hmrc-ask-security",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "HMRC: Ask Security",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/hmrc-ask-security",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dwp-conversational-platform",
+  "family": "atrs-dwp-conversational-platform",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DWP: Conversational Platform ",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dwp-conversational-platform",
+  "split": "train"
+ },
+ {
+  "id": "atrs-welsh-government-mapping-ancient-woodland-image-segmentation",
+  "family": "atrs-welsh-government-mapping-ancient-woodland-image-segmentation",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Welsh Government: Mapping Ancient Woodland Image Segmentation Model",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/welsh-government-mapping-ancient-woodland-image-segmentation-model",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dvsa-mot-risk-rating",
+  "family": "atrs-dvsa-mot-risk-rating",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DVSA: MOT Risk Rating",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dvsa-mot-risk-rating",
+  "split": "train"
+ },
+ {
+  "id": "atrs-money-and-pensions-service-pension-calculator",
+  "family": "atrs-money-and-pensions-service-pension-calculator",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Money and Pensions Service: Pension Calculator",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/money-and-pensions-service-pension-calculator",
+  "split": "test"
+ },
+ {
+  "id": "atrs-disclosure-and-barring-service-barring-referral-ai-summary-t",
+  "family": "atrs-disclosure-and-barring-service-barring-referral-ai-summary-t",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Disclosure and Barring Service Barring Referral AI Summary Tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/disclosure-and-barring-service-barring-referral-ai-summary-tool",
+  "split": "test"
+ },
+ {
+  "id": "atrs-mhclg-safer-greener-buildings-building-image-recognition-too",
+  "family": "atrs-mhclg-safer-greener-buildings-building-image-recognition-too",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "MHCLG: Safer Greener Buildings Building Image Recognition Tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/mhclg-safer-greener-buildings-building-image-recognition-tool",
+  "split": "test"
+ },
+ {
+  "id": "atrs-natural-england-ai4peat",
+  "family": "atrs-natural-england-ai4peat",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Natural England : AI4Peat",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/natural-england-ai4peat",
+  "split": "train"
+ },
+ {
+  "id": "atrs-recruit-an-apprentice-ai-vacancy-quality-assurance-api",
+  "family": "atrs-recruit-an-apprentice-ai-vacancy-quality-assurance-api",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DfE: Recruit an Apprentice AI Vacancy Quality Assurance API",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/recruit-an-apprentice-ai-vacancy-quality-assurance-api",
+  "split": "test"
+ },
+ {
+  "id": "atrs-office-for-students-teaching-funding-allocations",
+  "family": "atrs-office-for-students-teaching-funding-allocations",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Office for Students: Teaching Funding Allocations",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/office-for-students-teaching-funding-allocations",
+  "split": "train"
+ },
+ {
+  "id": "atrs-valuation-office-agency-automated-valuation-model",
+  "family": "atrs-valuation-office-agency-automated-valuation-model",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Valuation Office Agency: Automated Valuation Model",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/valuation-office-agency-automated-valuation-model",
+  "split": "train"
+ },
+ {
+  "id": "atrs-uk-heath-security-agency-tb-country-of-birth-support-tool",
+  "family": "atrs-uk-heath-security-agency-tb-country-of-birth-support-tool",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "UK Heath Security Agency: TB Country of Birth support tool",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/uk-heath-security-agency-tb-country-of-birth-support-tool",
+  "split": "train"
+ },
+ {
+  "id": "atrs-social-care-wales-qualification-chatbot",
+  "family": "atrs-social-care-wales-qualification-chatbot",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Social Care Wales: Qualification Chatbot",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/social-care-wales-qualification-chatbot",
+  "split": "train"
+ },
+ {
+  "id": "atrs-greater-london-authority-london-building-stock-model-2",
+  "family": "atrs-greater-london-authority-london-building-stock-model-2",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Greater London Authority: London Building Stock Model 2",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/greater-london-authority-london-building-stock-model-2",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dsit-gov-dot-uk-site-search",
+  "family": "atrs-dsit-gov-dot-uk-site-search",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DSIT: GOV.UK site search",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dsit-gov-dot-uk-site-search",
+  "split": "test"
+ },
+ {
+  "id": "atrs-dft-ai-consultation-analysis-tool-cat",
+  "family": "atrs-dft-ai-consultation-analysis-tool-cat",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DfT: AI Consultation Analysis Tool (CAT)",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dft-ai-consultation-analysis-tool-cat",
+  "split": "train"
+ },
+ {
+  "id": "atrs-desnz-home-energy-advice",
+  "family": "atrs-desnz-home-energy-advice",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DESNZ: Home Energy Advice",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/desnz-home-energy-advice",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dvla-drivers-medical-casework-system",
+  "family": "atrs-dvla-drivers-medical-casework-system",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DVLA: Drivers Medical Casework System",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dvla-drivers-medical-casework-system",
+  "split": "test"
+ },
+ {
+  "id": "atrs-network-rail-digital-assistant",
+  "family": "atrs-network-rail-digital-assistant",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Network Rail: Digital Assistant",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/network-rail-digital-assistant",
+  "split": "test"
+ },
+ {
+  "id": "atrs-salix-finance-fraud-risk-assessment-reviewer",
+  "family": "atrs-salix-finance-fraud-risk-assessment-reviewer",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Salix Finance: Fraud Risk Assessment Reviewer ",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/salix-finance-fraud-risk-assessment-reviewer",
+  "split": "train"
+ },
+ {
+  "id": "atrs-moj-check-in-with-your-probation-officer-e-supervision",
+  "family": "atrs-moj-check-in-with-your-probation-officer-e-supervision",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "MoJ: Check-In with your probation officer (E-Supervision) ",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/moj-check-in-with-your-probation-officer-e-supervision",
+  "split": "test"
+ },
+ {
+  "id": "atrs-dsit-redbox",
+  "family": "atrs-dsit-redbox",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DSIT - Redbox",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dsit-redbox",
+  "split": "train"
+ },
+ {
+  "id": "atrs-information-commissioners-office-registration-inbox-ai",
+  "family": "atrs-information-commissioners-office-registration-inbox-ai",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "ICO: Registration Inbox AI",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/information-commissioners-office-registration-inbox-ai",
+  "split": "train"
+ },
+ {
+  "id": "atrs-care-quality-commission-risk-categorisation",
+  "family": "atrs-care-quality-commission-risk-categorisation",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Care Quality Commission: Risk Categorisation",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/care-quality-commission-risk-categorisation",
+  "split": "train"
+ },
+ {
+  "id": "atrs-department-for-health-and-social-care-and-nhs-digital-qcovid",
+  "family": "atrs-department-for-health-and-social-care-and-nhs-digital-qcovid",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Department for Health and Social Care and NHS Digital: QCovid algorithm",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/department-for-health-and-social-care-and-nhs-digital-qcovid-algorithm",
+  "split": "train"
+ },
+ {
+  "id": "atrs-dfe-attendance-reports-using-similar-schools",
+  "family": "atrs-dfe-attendance-reports-using-similar-schools",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "DfE: Attendance reports using similar schools",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/dfe-attendance-reports-using-similar-schools",
+  "split": "train"
+ },
+ {
+  "id": "atrs-maritime-and-coastguard-agency-themis",
+  "family": "atrs-maritime-and-coastguard-agency-themis",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Maritime and Coastguard Agency: Themis",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/maritime-and-coastguard-agency-themis",
+  "split": "train"
+ },
+ {
+  "id": "atrs-met-office-weather-and-climate-forecasting",
+  "family": "atrs-met-office-weather-and-climate-forecasting",
+  "lang": "en",
+  "kind": "atrs",
+  "title": "Met Office: Weather and climate forecasting",
+  "url": "https://www.gov.uk/algorithmic-transparency-records/met-office-weather-and-climate-forecasting",
+  "split": "test"
+ }
+]

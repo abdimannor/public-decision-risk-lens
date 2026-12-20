@@ -15,21 +15,30 @@ const engine = require("../prototype/engine.js");
 const CATS = detector.CATEGORIES;
 const K = CATS.length;
 
-export const CONFIG = { minDf: 3, epochs: 200, lr: 0.05, l2: 2e-5, folds: 5, kinds: "wbc", posWeight: 1, ...JSON.parse(process.env.RL_CONFIG || "{}") };
+export const CONFIG = { minDf: 3, epochs: 200, lr: 0.05, l2: 2e-5, folds: 5, kinds: "wbcrt", ruleScale: 6, posWeight: 1, ...JSON.parse(process.env.RL_CONFIG || "{}") };
 
 export function load(path = process.env.RL_DATA || "research/data/train.json") {
   return JSON.parse(readFileSync(path, "utf8")).map((p) => ({ ...p, y: CATS.map((c) => (p.labels.includes(c) ? 1 : 0)) }));
 }
 
+// "r:" and "t:" features say which keyword rules fired: the old engine's
+// judgement becomes one more input the model can weigh.
 export function featureNames(text, kinds = CONFIG.kinds) {
-  return [...detector.features(detector.tokenise(text)).keys()].filter((n) => kinds.includes(n[0]));
+  const names = [...detector.features(detector.tokenise(text)).keys()].filter((n) => kinds.includes(n[0]));
+  if (kinds.includes("r")) {
+    for (const f of engine.keywordFlags([{ index: 1, text }])) {
+      names.push("r:" + f.category);
+      if (kinds.includes("t")) names.push("t:" + f.rule.split(" (")[0]);
+    }
+  }
+  return [...new Set(names)];
 }
 
 export function buildVocab(lists, minDf) {
   const df = new Map();
   for (const l of lists) for (const f of l) df.set(f, (df.get(f) || 0) + 1);
   const names = [...df.keys()].filter((n) => df.get(n) >= minDf).sort();
-  const idf = names.map((n) => Math.log((1 + lists.length) / (1 + df.get(n))) + 1);
+  const idf = names.map((n) => (Math.log((1 + lists.length) / (1 + df.get(n))) + 1) * (n[0] === "r" || n[0] === "t" ? CONFIG.ruleScale || 1 : 1));
   return { names, idf, index: new Map(names.map((n, i) => [n, i])) };
 }
 
@@ -50,6 +59,12 @@ const sigmoid = (z) => 1 / (1 + Math.exp(-z));
 export function fit(X, Y, nFeat, { epochs, lr, l2, posWeight }) {
   const n = X.length;
   const W = new Float64Array(K * nFeat), b = new Float64Array(K);
+  // Start each category at its base rate, so a passage the model knows nothing
+  // about scores as unlikely instead of as a coin toss.
+  for (let k = 0; k < K; k++) {
+    const pos = Y.reduce((a, y) => a + y[k], 0);
+    b[k] = Math.log((pos + 1) / (n - pos + 1));
+  }
   const mW = new Float64Array(K * nFeat), vW = new Float64Array(K * nFeat), mb = new Float64Array(K), vb = new Float64Array(K);
   const G = new Float64Array(K * nFeat), gb = new Float64Array(K);
   const B1 = 0.9, B2 = 0.999, EPS = 1e-8;
@@ -141,33 +156,35 @@ export function evaluate(rows, pred, keep = () => true) {
   return { overall: prf(...sum), perCategory: Object.fromEntries(CATS.map((c, k) => [c, prf(...per[k])])) };
 }
 
-// Thresholds per category from out-of-fold scores.
-//   balanced: best F1.   strict: most recall with precision >= 0.75.   broad: most precision with recall >= 0.80.
+// Thresholds per category from out-of-fold scores. Each level maximises an
+// F-score: "strict" weighs precision double (F0.5), "balanced" weighs both the
+// same (F1), "broad" weighs recall double (F2).
+const BETA = { strict: 0.5, balanced: 1, broad: 2 };
 export function pickThresholds(rows, Z) {
   const out = { strict: [], balanced: [], broad: [] };
   for (let k = 0; k < K; k++) {
     const pairs = rows.map((r, i) => [Z[i][k], r.y[k]]).sort((a, b) => b[0] - a[0]);
     const pos = pairs.reduce((a, p) => a + p[1], 0);
-    let tp = 0, best = { f1: -1 }, strict = null, broad = null;
+    const best = Object.fromEntries(Object.keys(BETA).map((l) => [l, { f: -1, t: 0 }]));
+    let tp = 0;
     for (let i = 0; i < pairs.length; i++) {
       tp += pairs[i][1];
       if (i + 1 < pairs.length && pairs[i + 1][0] === pairs[i][0]) continue;
-      const fp = i + 1 - tp, p = tp / (i + 1), r = pos ? tp / pos : 0, f1 = (2 * tp) / (2 * tp + fp + pos - tp);
+      const fp = i + 1 - tp, fn = pos - tp;
       const t = i + 1 < pairs.length ? (pairs[i][0] + pairs[i + 1][0]) / 2 : pairs[i][0] - 1e-6;
-      if (f1 > best.f1) best = { f1, t };
-      if (p >= 0.75 && tp >= 3) strict = t;
-      if (r >= 0.8 && broad === null) broad = t;
+      for (const [level, beta] of Object.entries(BETA)) {
+        const f = ((1 + beta * beta) * tp) / ((1 + beta * beta) * tp + beta * beta * fn + fp);
+        if (f > best[level].f) best[level] = { f, t };
+      }
     }
-    out.balanced.push(best.t);
-    out.strict.push(Math.max(strict ?? best.t, best.t));
-    out.broad.push(Math.min(broad ?? best.t, best.t));
+    for (const level of Object.keys(BETA)) out[level].push(best[level].t);
   }
   return out;
 }
 
 export function rulePredictions(rows) {
   return rows.map((r) => {
-    const got = new Set(engine.findFlags([{ index: 1, text: r.text }]).map((f) => f.category));
+    const got = new Set(engine.keywordFlags([{ index: 1, text: r.text }]).map((f) => f.category));
     return CATS.map((c) => got.has(c));
   });
 }
@@ -217,12 +234,18 @@ if (process.argv[1] && process.argv[1].endsWith("train.mjs")) {
     const trained = trainOn(rows);
     const { vocab, model } = trained;
     const table = {};
-    vocab.names.forEach((n, j) => { table[n] = [round(vocab.idf[j]), ...CATS.map((_, k) => round(model.W[k * model.nFeat + j], 2))]; });
+    vocab.names.forEach((n, j) => { table[n] = [round(vocab.idf[j]), ...CATS.map((_, k) => round(model.W[k * model.nFeat + j], 3))]; });
     const out = {
       format: "risk-lens-model", version: 1, trained: new Date().toISOString().slice(0, 10),
       note: "Linear model per category, trained on passages from public documents labelled by AI annotators. See research/README.md.",
       passages: rows.length, documents: new Set(rows.map((r) => r.doc)).size,
-      categories: CATS, bias: Array.from(model.b, (v) => round(v)), thresholds: tidy(th), vocab: table,
+      categories: CATS, bias: Array.from(model.b, (v) => round(v)), thresholds: tidy(th),
+      // How the flags did in cross-validation on the training documents, per level and category.
+      crossValidation: Object.fromEntries(["strict", "balanced", "broad"].map((l) => [l, Object.fromEntries(CATS.map((c) => {
+        const m = report[l].perCategory[c];
+        return [c, { flags: m.tp + m.fp, right: m.tp, labelled: m.support }];
+      }))])),
+      vocab: table,
     };
     writeFileSync("prototype/model.js", "// Generated by research/train.mjs. Do not edit by hand.\n(function (root) {\n  const model = " + JSON.stringify(out) +
       ";\n  if (typeof module !== \"undefined\" && module.exports) module.exports = model;\n  else root.RiskLensModel = model;\n})(typeof window !== \"undefined\" ? window : globalThis);\n");

@@ -1,14 +1,21 @@
-// Public Decision Risk Lens: matching engine.
+// Public Decision Risk Lens: the engine.
 //
-// Pure functions only: no network, no storage, no scoring. The engine splits a
-// document into numbered passages, looks for the visible trigger patterns from
-// the taxonomy and returns flags that a human reviewer must assess.
+// Pure functions only: no network, no storage. The engine splits a document
+// into numbered passages and returns flags that a human reviewer must assess.
+// A flag comes from one of two places:
+//   - the learned detector (detector.js with the weights in model.js), which
+//     reads the words of a passage and the keyword terms that occur in it;
+//   - a rule the reviewer added, which is a plain term match.
+// The keyword taxonomy on its own (keywordFlags) was the whole tool until
+// December 2026. It is kept as an input to the detector and as the baseline
+// the evaluation compares against.
 
 (function (root) {
-  const taxonomyApi =
-    typeof module !== "undefined" && module.exports
-      ? require("./taxonomy.js")
-      : root.RiskLensTaxonomy;
+  const inNode = typeof module !== "undefined" && module.exports;
+  const taxonomyApi = inNode ? require("./taxonomy.js") : root.RiskLensTaxonomy;
+  const detector = inNode ? require("./detector.js") : root.RiskLensDetector;
+  const defaultModel = inNode ? require("./model.js") : root.RiskLensModel;
+  const LEVELS = ["strict", "balanced", "broad"];
 
   function escapeRegExp(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -120,11 +127,11 @@
     return null;
   }
 
-  // Return one flag per passage, category and matched term. Each flag keeps
-  // the rule that fired and the character ranges, so it can be traced.
-  function findFlags(passages, taxonomy = taxonomyApi.TAXONOMY, extraRules = []) {
+  // Keyword matching: one flag per passage, category and matched term. Each
+  // flag keeps the rule that fired and the character ranges, so it can be traced.
+  function keywordFlags(passages, taxonomy = taxonomyApi.TAXONOMY, extraRules = []) {
     const flags = [];
-    const rules = normaliseRules(extraRules, taxonomy);
+    const rules = normaliseRules(extraRules);
     for (const passage of passages) {
       for (const category of taxonomy) {
         for (const lang of Object.keys(category.patterns)) {
@@ -164,6 +171,47 @@
       }
     }
     for (const f of flags) if (!f.source) f.source = "taxonomy";
+    return flags;
+  }
+
+  // The flags a reviewer sees. For every passage the detector adds up what the
+  // passage's words (and the keyword terms found in it) weigh for each
+  // category, and flags the category when the sum passes the threshold of the
+  // chosen level. One flag per passage and category. Reviewer rules are added
+  // after, marked as such.
+  function findFlags(passages, { level = "balanced", extraRules = [], model = defaultModel } = {}) {
+    if (!LEVELS.includes(level)) level = "balanced";
+    const flags = [];
+    for (const passage of passages) {
+      const keyword = keywordFlags([passage]);
+      const extra = [];
+      for (const f of keyword) {
+        extra.push({ name: "r:" + f.category, ranges: f.ranges }, { name: "t:" + f.rule.split(" (")[0], ranges: f.ranges });
+      }
+      for (const d of detector.detect(passage.text, model, level, extra)) {
+        const listed = keyword.filter((f) => f.category === d.category).map((f) => f.matchedTerm);
+        const ranges = d.words.flatMap((w) => w.ranges).sort((a, b) => a[0] - b[0]);
+        const words = d.words.map((w) => w.word);
+        flags.push({
+          id: `p${passage.index}-${d.category}-model`,
+          passageIndex: passage.index,
+          category: d.category,
+          source: "model",
+          matchedTerm: words.join(", "),
+          words,
+          listedTerms: [...new Set(listed)],
+          score: Math.round(d.score * 100) / 100,
+          threshold: Math.round(d.threshold * 100) / 100,
+          level,
+          rule: `model/${d.category}: sum ${d.score.toFixed(2)}, flagged from ${d.threshold.toFixed(2)} (${level}); heaviest words: ${words.map((w) => `"${w}"`).join(", ") || "none"}`,
+          ranges
+        });
+      }
+    }
+    if (extraRules.length) {
+      for (const f of keywordFlags(passages, [], extraRules)) flags.push(f);
+      flags.sort((a, b) => a.passageIndex - b.passageIndex);
+    }
     return flags;
   }
 
@@ -221,7 +269,7 @@
   // partner "disappear". This describes wording only, not whether a concern
   // was resolved: a reviewer has to read both passages.
   function ruleKey(f) {
-    return f.rule;
+    return f.source === "model" ? "model/" + f.category : f.rule;
   }
   function compareVersions(a, b, threshold = 0.5) {
     const used = new Set();
@@ -245,26 +293,17 @@
     return { appeared, disappeared, persisted, threshold };
   }
 
-  // Everything needed to answer "why was this flagged?": the rule, the
-  // matched span with surrounding words, the category text and the absence
-  // checks for the same category (and whether each was found).
+  // Everything needed to answer "why was this flagged?": for a detector flag
+  // the sum, the threshold and the words that weighed most; for a reviewer
+  // rule the term in context. Both come with the category text and the
+  // absence checks for the same category (and whether each was found).
   function explainFlag(flag, result, taxonomy = taxonomyApi.TAXONOMY, checks = taxonomyApi.ABSENCE_CHECKS, radius = 80) {
     const passage = result.passages[flag.passageIndex - 1];
-    const [s, e] = flag.ranges[0];
-    const start = Math.max(0, s - radius);
-    const end = Math.min(passage.text.length, e + radius);
     const cat = taxonomy.find((c) => c.id === flag.category) || {};
     const missing = new Set((result.absences || []).map((x) => x.id));
-    return {
+    const out = {
       rule: flag.rule,
       source: flag.source || "taxonomy",
-      pattern: flag.pattern || (flag.rule.match(/: "(.*)" \(/) || [])[1] || flag.matchedTerm,
-      context: {
-        before: (start > 0 ? "..." : "") + passage.text.slice(start, s),
-        match: passage.text.slice(s, e),
-        after: passage.text.slice(e, end) + (end < passage.text.length ? "..." : "")
-      },
-      matchCount: flag.ranges.length,
       category: { id: cat.id, label: cat.label, description: cat.description, question: cat.question },
       reviewerQuestion: flag.question || "",
       relatedAbsenceChecks: checks.filter((c) => c.category === flag.category).map((c) => ({
@@ -272,6 +311,22 @@
         status: missing.has(c.id) ? "not found in this text" : "a related term appears in this text",
         patterns: c.patterns.slice()
       }))
+    };
+    if (flag.source === "model") {
+      return { ...out, score: flag.score, threshold: flag.threshold, level: flag.level, words: flag.words.slice(), listedTerms: flag.listedTerms.slice() };
+    }
+    const [s, e] = flag.ranges[0];
+    const start = Math.max(0, s - radius);
+    const end = Math.min(passage.text.length, e + radius);
+    return {
+      ...out,
+      pattern: flag.pattern || (flag.rule.match(/: "(.*)" \(/) || [])[1] || flag.matchedTerm,
+      context: {
+        before: (start > 0 ? "..." : "") + passage.text.slice(start, s),
+        match: passage.text.slice(s, e),
+        after: passage.text.slice(e, end) + (end < passage.text.length ? "..." : "")
+      },
+      matchCount: flag.ranges.length
     };
   }
 
@@ -310,26 +365,29 @@
     return out;
   }
 
-  function analyse(text, extraRules = []) {
-    const passages = splitPassages(text);
-    return { passages, flags: findFlags(passages, undefined, extraRules), absences: findAbsences(passages), context: findContext(passages) };
+  function analysePassages(passages, extraRules = [], level = "balanced") {
+    return { passages, level, flags: findFlags(passages, { level, extraRules }), absences: findAbsences(passages), context: findContext(passages) };
+  }
+
+  function analyse(text, extraRules = [], level = "balanced") {
+    return analysePassages(splitPassages(text), extraRules, level);
   }
 
   // Analyse a paged document (for example text extracted from a PDF). Each
   // page is split on its own, so every passage keeps the page it came from.
   // Passage numbers run on across pages.
-  function analysePages(pages, extraRules = []) {
+  function analysePages(pages, extraRules = [], level = "balanced") {
     const passages = [];
     for (const pg of pages || []) {
       for (const p of splitPassages(pg.text)) {
         passages.push({ index: passages.length + 1, page: pg.page, text: p.text });
       }
     }
-    return { passages, flags: findFlags(passages, undefined, extraRules), absences: findAbsences(passages), context: findContext(passages) };
+    return analysePassages(passages, extraRules, level);
   }
 
   const api = {
-    extendToWordEnd, isNegated, splitPassages, findFlags, findAbsences, findContext, analyse, analysePages, patternToRegExp,
+    LEVELS, extendToWordEnd, isNegated, splitPassages, keywordFlags, findFlags, findAbsences, findContext, analyse, analysePages, patternToRegExp,
     normaliseRules, parseRulePack, rulePack, similarity, compareVersions, explainFlag
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

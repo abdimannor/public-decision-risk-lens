@@ -15,7 +15,7 @@ let tp = 0, fp = 0, fn = 0, fnNoTerm = 0, fnGated = 0, fpWords = 0, wordsTotal =
 const fnNoTermByCat = {}, fnByCat = {};
 for (const p of passages) {
   wordsTotal += p.text.split(/\s+/).length;
-  const flags = engine.findFlags([{ index: 1, text: p.text }]);
+  const flags = engine.keywordFlags([{ index: 1, text: p.text }]);
   const want = new Set(p.labels.map((l) => l.category));
   for (const cat of TAXONOMY) {
     const fired = flags.filter((f) => f.category === cat.id);

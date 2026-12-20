@@ -38,20 +38,32 @@
   }
 
   // model = { categories, bias[k], thresholds{level:[k]}, vocab: { name: [idf, w0..w7] } }
+  // extra = [{ name, ranges }]: inputs that are not words, here the keyword
+  // rules that fired ("r:privacy", 't:privacy/sv: "samkör"'), with the text
+  // ranges they matched.
   // Returns the sum per category (a log-odds: 0 is even, higher is more likely
   // labelled) and, per category, how much each word contributed.
-  function score(text, model) {
+  function score(text, model, extra = []) {
     const toks = tokenise(text);
     const K = model.categories.length;
     const z = model.bias.slice();
     const contrib = Array.from({ length: K }, () => new Float64Array(toks.length));
     const hits = [];
     let norm = 0;
-    for (const [name, where] of features(toks)) {
+    const take = (name, where) => {
       const row = model.vocab[name];
-      if (!row) continue;
+      if (!row) return;
       norm += row[0] * row[0];
       hits.push([row, where]);
+    };
+    for (const [name, where] of features(toks)) take(name, where);
+    const seen = new Set();
+    for (const x of extra) {
+      if (seen.has(x.name)) continue;
+      seen.add(x.name);
+      const where = [];
+      toks.forEach((t, i) => { if ((x.ranges || []).some(([s, e]) => t.start < e && t.end > s)) where.push(i); });
+      take(x.name, where);
     }
     norm = Math.sqrt(norm) || 1;
     for (const [row, where] of hits) {
@@ -60,8 +72,8 @@
         const c = row[k + 1] * x;
         if (!c) continue;
         z[k] += c;
-        // A word pair is shared between its two words, anything else between its occurrences.
-        const share = c / where.length;
+        // What an input adds is shared between the words it comes from.
+        const share = c / (where.length || 1);
         for (const i of where) contrib[k][i] += share;
       }
     }
@@ -86,22 +98,20 @@
     return out;
   }
 
-  const sigmoid = (z) => 1 / (1 + Math.exp(-z));
-
   // One entry per category that passes the threshold of the chosen level
   // ("strict", "balanced" or "broad").
-  function detect(text, model, level = "balanced") {
+  function detect(text, model, level = "balanced", extra = []) {
     const th = model.thresholds[level] || model.thresholds.balanced;
-    const s = score(text, model);
+    const s = score(text, model, extra);
     const out = [];
     model.categories.forEach((category, k) => {
       if (s.z[k] < th[k]) return;
-      out.push({ category, score: s.z[k], probability: sigmoid(s.z[k]), threshold: th[k], words: topWords(s, k) });
+      out.push({ category, score: s.z[k], threshold: th[k], words: topWords(s, k) });
     });
     return out;
   }
 
-  const api = { CATEGORIES, tokenise, features, score, topWords, detect, sigmoid };
+  const api = { CATEGORIES, tokenise, features, score, topWords, detect };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RiskLensDetector = api;
 })(typeof window !== "undefined" ? window : globalThis);

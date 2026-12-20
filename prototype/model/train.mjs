@@ -36,7 +36,7 @@ export function loadAll() {
 }
 
 export function ruleDecisions(text) {
-  const flags = engine.findFlags([{ index: 1, text }]);
+  const flags = engine.keywordFlags([{ index: 1, text }]);
   const got = new Set(flags.map((f) => f.category));
   return CATS.map((c) => (got.has(c) ? 1 : 0));
 }

@@ -250,7 +250,7 @@
         el("button", { type: "button", class: "linkbtn", onclick: () => goToPassage(f.passageIndex) }, passageLabel(f.passageIndex)),
         flagTerm(f),
         f.source === "reviewer" ? el("span", { class: "badge" }, t("reviewerAdded")) : null),
-      el("code", {}, f.rule),
+      isModel(f) ? null : el("code", {}, f.rule),
       f.question ? el("p", { class: "rq" }, t("yourQuestion"), el("em", {}, f.question)) : null,
       renderWhy(f),
       fs,

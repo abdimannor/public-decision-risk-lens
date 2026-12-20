@@ -200,7 +200,7 @@
           matchedTerm: words.join(", "),
           words,
           listedTerms: [...new Set(listed)],
-          score: Math.round(d.score * 100) / 100,
+          sum: Math.round(d.score * 100) / 100,
           threshold: Math.round(d.threshold * 100) / 100,
           level,
           rule: `model/${d.category}: sum ${d.score.toFixed(2)}, flagged from ${d.threshold.toFixed(2)} (${level}); heaviest words: ${words.map((w) => `"${w}"`).join(", ") || "none"}`,
@@ -313,7 +313,7 @@
       }))
     };
     if (flag.source === "model") {
-      return { ...out, score: flag.score, threshold: flag.threshold, level: flag.level, words: flag.words.slice(), listedTerms: flag.listedTerms.slice() };
+      return { ...out, sum: flag.sum, threshold: flag.threshold, level: flag.level, words: flag.words.slice(), listedTerms: flag.listedTerms.slice() };
     }
     const [s, e] = flag.ranges[0];
     const start = Math.max(0, s - radius);

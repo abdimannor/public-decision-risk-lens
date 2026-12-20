@@ -48,21 +48,32 @@ for (const a of Object.keys(anns)) {
   const labels = Object.fromEntries(passages.map((p, i) => [key(p, i), anns[a][p.id]]));
   writeFileSync(`prototype/eval/annotations/test5/ann-${a}.json`, JSON.stringify({ annotator: a, stance: stance[a], labels }, null, 1) + "\n");
 }
+// Laws get quoted. A test passage whose wording is (nearly) the same as a
+// training passage from another document is marked, so the evaluation can
+// report the numbers with and without those passages. Word-set overlap
+// (Jaccard) of 0.6 or more counts as a twin.
+const words = (t) => new Set(t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+const trainWords = train.map((r) => words(r.text));
+const hasTwin = (text) => {
+  const a = words(text);
+  return trainWords.some((b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n) >= 0.6; });
+};
 const docs = {};
 const out = passages.map((p, i) => {
   const s = sources[p.doc];
   docs[p.doc] = { title: s.title, url: s.url, lang: s.lang, source: s.kind, family: s.family };
   const labels = CATS.filter((c) => Object.values(anns).filter((a) => a[p.id].includes(c)).length >= 2)
     .map((c) => ({ category: c, reason: "majority of 3 independent annotators: " + Object.keys(anns).filter((a) => anns[a][p.id].includes(c)).join(", ") }));
-  return { sample: p.id, index: i + 1, doc: p.doc, lang: p.lang, stratum: p.stratum, text: p.text, labels };
+  return { sample: p.id, index: i + 1, doc: p.doc, lang: p.lang, stratum: p.stratum, ...(hasTwin(p.text) ? { trainingTwin: true } : {}), text: p.text, labels };
 });
 writeFileSync("prototype/eval/test5.json", JSON.stringify({
   format: "risk-lens-gold", version: 1, set: "test5",
   status: "fresh test set; labelled by majority of three independent AI annotators against docs/annotation-guide.md; the documents were set aside before any passage was read",
   annotator: "Three independent AI annotators (A neutral, B sceptical, C inclusive; Claude Sonnet, isolated agents), working only from docs/annotation-guide.md and the passage texts in different random orders; label = majority (2 of 3). Raw files: prototype/eval/annotations/test5/. Prompt: research/annotator-prompt.md.",
-  method: "Passages were not chosen by hand. research/fetch_corpus.py set aside a quarter of the document families as test documents with a fixed seed. research/sample_passages.mjs cut each test document with the tool's own splitter and drew passages of running prose with a fixed seed: a random stratum (what a reviewer meets when a whole document is loaded) and a smaller stratum of passages that hold a broad topic word. No training passage comes from a test document or from a document in the same family.",
+  method: "Passages were not chosen by hand. research/fetch_corpus.py set aside a quarter of the document families as test documents with a fixed seed. research/sample_passages.mjs cut each test document with the tool's own splitter and drew passages of running prose with a fixed seed: a random stratum (what a reviewer meets when a whole document is loaded) and a smaller stratum of passages that hold a broad topic word. No training passage comes from a test document or from a document in the same family. Different documents still quote the same laws: passages marked trainingTwin have a (nearly) identical training passage from another document, and the evaluation reports the numbers with and without them.",
   documents: docs, passages: out,
 }, null, 1) + "\n");
 const count = (f) => out.filter(f).length;
+console.log(`test5: ${count((p) => p.trainingTwin)} passages have a near-identical twin among the training passages`);
 console.log(`test5: ${out.length} passages from ${Object.keys(docs).length} documents; random stratum ${count((p) => p.stratum === "random")}, topic stratum ${count((p) => p.stratum === "topic")}; with a label ${count((p) => p.labels.length)}`,
   tally(out.map((p) => ({ labels: p.labels.map((l) => l.category) }))));

@@ -42,14 +42,17 @@ export function buildVocab(lists, minDf) {
   return { names, idf, index: new Map(names.map((n, i) => [n, i])) };
 }
 
-// Sparse row: feature indexes and idf values scaled to unit length.
-export function vectorise(list, vocab) {
+// Sparse row: feature indexes and idf values scaled to unit length. With
+// minNorm (used when scoring, not when fitting) a passage that holds very
+// little is scaled as if it held minNorm, so a heading is not blown up to
+// weigh as much as a paragraph.
+export function vectorise(list, vocab, minNorm = 0) {
   const idx = [];
   for (const f of list) { const i = vocab.index.get(f); if (i !== undefined) idx.push(i); }
   let norm = 0;
   for (const i of idx) norm += vocab.idf[i] ** 2;
-  norm = Math.sqrt(norm) || 1;
-  return { idx: Int32Array.from(idx), val: Float64Array.from(idx, (i) => vocab.idf[i] / norm) };
+  norm = Math.max(Math.sqrt(norm), minNorm) || 1;
+  return { idx: Int32Array.from(idx), val: Float64Array.from(idx, (i) => vocab.idf[i] / norm), norm };
 }
 
 const sigmoid = (z) => 1 / (1 + Math.exp(-z));
@@ -108,11 +111,17 @@ export function logits(model, x) {
 export function trainOn(rows, config = CONFIG) {
   const lists = rows.map((r) => featureNames(r.text, config.kinds));
   const vocab = buildVocab(lists, config.minDf);
-  const model = fit(lists.map((l) => vectorise(l, vocab)), rows.map((r) => r.y), vocab.names.length, config);
-  return { vocab, model, config };
+  const X = lists.map((l) => vectorise(l, vocab));
+  const model = fit(X, rows.map((r) => r.y), vocab.names.length, config);
+  // The floor is the 5th percentile of the training passages' own scale. The
+  // training passages are full paragraphs; anything thinner than nearly all of
+  // them is treated as that thin and no thinner. (Chosen on the old
+  // development sets gold, heldout and test2, where headings were over-read.)
+  const norms = X.map((x) => x.norm).sort((a, b) => a - b);
+  return { vocab, model, config, minNorm: norms[Math.floor(norms.length * 0.05)] };
 }
 export function scoreWith(trained, text) {
-  return logits(trained.model, vectorise(featureNames(text, trained.config.kinds), trained.vocab));
+  return logits(trained.model, vectorise(featureNames(text, trained.config.kinds), trained.vocab, trained.minNorm));
 }
 
 // Families are dealt into folds in a fixed order, largest first, so folds are even.
@@ -239,7 +248,7 @@ if (process.argv[1] && process.argv[1].endsWith("train.mjs")) {
       format: "risk-lens-model", version: 1, trained: new Date().toISOString().slice(0, 10),
       note: "Linear model per category, trained on passages from public documents labelled by AI annotators. See research/README.md.",
       passages: rows.length, documents: new Set(rows.map((r) => r.doc)).size,
-      categories: CATS, bias: Array.from(model.b, (v) => round(v)), thresholds: tidy(th),
+      categories: CATS, bias: Array.from(model.b, (v) => round(v)), minNorm: round(trained.minNorm), thresholds: tidy(th),
       // How the flags did in cross-validation on the training documents, per level and category.
       crossValidation: Object.fromEntries(["strict", "balanced", "broad"].map((l) => [l, Object.fromEntries(CATS.map((c) => {
         const m = report[l].perCategory[c];

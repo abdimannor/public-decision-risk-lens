@@ -4,7 +4,7 @@
  "set": "test5",
  "status": "fresh test set; labelled by majority of three independent AI annotators against docs/annotation-guide.md; the documents were set aside before any passage was read",
  "annotator": "Three independent AI annotators (A neutral, B sceptical, C inclusive; Claude Sonnet, isolated agents), working only from docs/annotation-guide.md and the passage texts in different random orders; label = majority (2 of 3). Raw files: prototype/eval/annotations/test5/. Prompt: research/annotator-prompt.md.",
- "method": "Passages were not chosen by hand. research/fetch_corpus.py set aside a quarter of the document families as test documents with a fixed seed. research/sample_passages.mjs cut each test document with the tool's own splitter and drew passages of running prose with a fixed seed: a random stratum (what a reviewer meets when a whole document is loaded) and a smaller stratum of passages that hold a broad topic word. No training passage comes from a test document or from a document in the same family.",
+ "method": "Passages were not chosen by hand. research/fetch_corpus.py set aside a quarter of the document families as test documents with a fixed seed. research/sample_passages.mjs cut each test document with the tool's own splitter and drew passages of running prose with a fixed seed: a random stratum (what a reviewer meets when a whole document is loaded) and a smaller stratum of passages that hold a broad topic word. No training passage comes from a test document or from a document in the same family. Different documents still quote the same laws: passages marked trainingTwin have a (nearly) identical training passage from another document, and the evaluation reports the numbers with and without them.",
  "documents": {
   "HBB421": {
    "title": "En modern lagstiftning för Kriminal­vårdens person­uppgifts­behandling",
@@ -608,6 +608,7 @@
    "doc": "HDB3101",
    "lang": "sv",
    "stratum": "topic",
+   "trainingTwin": true,
    "text": "40.system för biometrisk kategorisering: ett AI-system för hänförande av fysiska personer till särskilda kategorier på grundval av deras biometriska uppgifter, om det inte utgör en extrafunktion till en annan kommersiell tjänst och är strikt nödvändigt av objektiva tekniska skäl.",
    "labels": []
   },
@@ -1178,6 +1179,7 @@
    "doc": "HBB413",
    "lang": "sv",
    "stratum": "random",
+   "trainingTwin": true,
    "text": "Uppgifter om etniskt ursprung skulle kunna vidareförmedlas till någon som har ett intresse av att kartlägga och förfölja ett visst lands medborgare eller en viss etnisk grupp. Likaså kan vissa ha ett intresse av att förfölja personer med en viss sexuell läggning eller en viss religiös övertygelse.",
    "labels": [
     {
@@ -1943,6 +1945,7 @@
    "doc": "HEB512",
    "lang": "sv",
    "stratum": "topic",
+   "trainingTwin": true,
    "text": "grundlagsskyddat oberoende har Riksrevisionen ett starkt mandat och är en viktig del av riksdagens kontrollmakt som bidrar till förbättringar och demokratisk insyn.",
    "labels": []
   },
@@ -2479,6 +2482,7 @@
    "doc": "32016L0680",
    "lang": "en",
    "stratum": "random",
+   "trainingTwin": true,
    "text": "Since the objectives of this Directive, namely to protect the fundamental rights and freedoms of natural persons and in particular their right to the protection of personal data and to ensure the free exchange of personal data by competent authorities within the Union, cannot be sufficiently achieved by the Member States and can rather, by reason of the scale or effects of the action, be better achieved at Union level, the Union may adopt measures, in accordance with the principle of subsidiarity as set out in Article 5 of the TEU.",
    "labels": []
   },
@@ -2488,6 +2492,7 @@
    "doc": "32016L0680",
    "lang": "en",
    "stratum": "random",
+   "trainingTwin": true,
    "text": "4. Each Member State shall ensure that each supervisory authority is provided with the human, technical and financial resources, premises and infrastructure necessary for the effective performance of its tasks and exercise of its powers, including those to be carried out in the context of mutual assistance, cooperation and participation in the Board.",
    "labels": []
   },

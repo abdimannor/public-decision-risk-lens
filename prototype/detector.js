@@ -65,7 +65,11 @@
       toks.forEach((t, i) => { if ((x.ranges || []).some(([s, e]) => t.start < e && t.end > s)) where.push(i); });
       take(x.name, where);
     }
-    norm = Math.sqrt(norm) || 1;
+    // A passage is scaled by the total weight of what the model recognises in
+    // it, but never by less than model.minNorm: a heading or a one-line
+    // passage holds too little to be judged like a full paragraph, so its few
+    // words are not blown up to fill the scale.
+    norm = Math.max(Math.sqrt(norm), model.minNorm || 0) || 1;
     for (const [row, where] of hits) {
       const x = row[0] / norm;
       for (let k = 0; k < K; k++) {

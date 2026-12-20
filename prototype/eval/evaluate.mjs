@@ -36,7 +36,7 @@ export function predict(text, { keywords = false, level = "balanced" } = {}) {
   if (keywords) {
     for (const f of engine.keywordFlags([{ index: 1, text }])) add(f.category, `"${f.matchedTerm}" (rule ${f.rule.split(" (")[0]})`);
   } else {
-    for (const f of engine.findFlags(engine.splitPassages(text), { level })) add(f.category, `sum ${f.score} from ${f.threshold}, words: ${f.matchedTerm}`);
+    for (const f of engine.findFlags(engine.splitPassages(text), { level })) add(f.category, `sum ${f.sum}, flagged from ${f.threshold}, words: ${f.matchedTerm}`);
   }
   return out;
 }
@@ -118,6 +118,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const x = evaluate(set, { keywords, level, keep: (p) => p.stratum === stratum });
       console.log(`${stratum} stratum (${x.passages} passages, ${x.overall.support} labels): precision ${pct(x.overall.precision).trim()}, recall ${pct(x.overall.recall).trim()}, F1 ${pct(x.overall.f1).trim()}`);
     }
+  }
+  if (set.passages.some((p) => p.trainingTwin)) {
+    const x = evaluate(set, { keywords, level, keep: (p) => !p.trainingTwin });
+    console.log(`without the ${set.passages.length - x.passages} passages that have a near-identical twin among the training passages: precision ${pct(x.overall.precision).trim()}, recall ${pct(x.overall.recall).trim()}, F1 ${pct(x.overall.f1).trim()}`);
   }
   if (args.includes("--errors")) {
     console.log(`\nFalse alarms (${r.falsePositives.length}): flagged, the annotators say the category does not apply`);

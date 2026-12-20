@@ -1,5 +1,7 @@
 # Experiment: a small learned model next to the rules
 
+> **Superseded, December 2026.** This note describes the first attempt, with 140 labelled passages. Its conclusion held for that amount of data and its last paragraph named what could change it: many more labelled documents. With 3,055 labelled passages from 96 documents the same kind of model, given the keyword hits as extra inputs, beats the rules on documents neither has seen (precision 64% and recall 71% against 53% and 53% on test5), and it is now what the tool uses. The sentence-encoder idea was also tried and did not help. See [research/README.md](../research/README.md) and the [evaluation page](../prototype/evaluation.html). The code this note refers to (`prototype/model/`, `npm run model:cv`) has been replaced by `research/train.mjs` (`npm run train`).
+
 Question: can a small learned model, trained on the 140 labelled passages, flag the eight categories better than the hand-written rules, or help them? Answer, in short: **no**. The model alone is far worse than the rules, adding the rule decision as a feature does not beat the rules, and a union of rules and model buys recall at a large cost in precision. The model is **not shipped**; the tool still uses only the rules.
 
 Reproduce: `npm run model:cv` (about 25 seconds, no dependencies). Full numbers: `prototype/model/cv-results.json`.

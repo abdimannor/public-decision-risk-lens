@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Public Decision Risk Lens: prototype</title>
-  <meta name="description" content="Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. Passages that contain trigger terms are highlighted and listed by category for human review.">
+  <meta name="description" content="Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. The tool marks the passages a reviewer should read first, by category, and shows which words weighed most. A person decides what each flag means.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Public Decision Risk Lens: prototype">
-  <meta property="og:description" content="Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. Passages that contain trigger terms are highlighted and listed by category for human review.">
+  <meta property="og:description" content="Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. The tool marks the passages a reviewer should read first, by category, and shows which words weighed most. A person decides what each flag means.">
   <meta property="og:url" content="https://abdimannor.github.io/public-decision-risk-lens/prototype/">
   <meta property="og:image" content="https://abdimannor.github.io/public-decision-risk-lens/prototype/og.png">
   <meta property="og:image:width" content="1200">
@@ -24,15 +24,15 @@
 <body>
   <a class="skip" href="#flags" data-i18n="skip">Skip to flags</a>
   <aside class="banner" aria-label="Advisory notice" data-i18n-attr="aria-label:bannerLabel"><p data-i18n-html="banner"><strong>Advisory discussion aid.</strong>
-    This early prototype matches visible words and phrases. It can miss risks and it will produce false positives.
-    It does not decide anything and does not assess people. Every flag needs a human reviewer.</p>
+    A small statistical model marks passages for a closer look. On documents it had not seen, about six in ten of its flags matched what AI annotators had marked, and it found about two in three of what they marked.
+    It decides nothing and does not assess people. Every flag needs a human reviewer.</p>
     <button type="button" class="ctl-btn ctl-lang" id="lang-toggle" aria-label="Switch to Swedish, SV" title="Switch to Swedish" data-i18n-attr="aria-label:langSwitchName;title:langSwitch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="ctl-code" lang="sv">SV</span></button>
   </aside>
 
   <header class="top">
     <h1>Public Decision Risk Lens <span class="tag" data-i18n="tag">prototype</span></h1>
-    <p class="lede" data-i18n="lede">Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. Files are read in this browser, and PDF passages keep their page number. Passages that contain trigger terms are highlighted and listed by category for human review.</p>
-    <p class="hint"><a href="evaluation.html" data-i18n="evalLink">How well does it work? Measured precision and recall</a></p>
+    <p class="lede" data-i18n="lede">Paste a public decision document or open a .txt, .md, .html, .docx or PDF file. Files are read in this browser, and PDF passages keep their page number. The passages a reviewer should read first are highlighted and listed by category, with the words that weighed most.</p>
+    <p class="hint"><a href="evaluation.html" data-i18n="evalLink">How well does it work? The measurements, and where it fails</a></p>
   </header>
 
   <main>
@@ -53,6 +53,15 @@
         <label class="file open-file"><span data-i18n="openFile">Open a file</span> <small data-i18n="fileTypes">.txt, .md, .html, .docx or .pdf</small> <input id="file" type="file" accept=".txt,.md,.markdown,.html,.htm,.docx,.pdf,text/plain,text/markdown,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
         <button id="clear" type="button" class="danger" hidden data-i18n="clear">Clear review</button>
       </div>
+      <div class="row">
+        <span class="sample-pick"><label for="level" data-i18n="sensitivity">Sensitivity</label>
+          <select id="level" aria-describedby="level-hint">
+            <option value="strict" data-i18n="levelStrict">Strict: fewer flags, more of them right</option>
+            <option value="balanced" data-i18n="levelBalanced" selected>Balanced</option>
+            <option value="broad" data-i18n="levelBroad">Broad: more flags, more of them wrong</option>
+          </select></span>
+      </div>
+      <p class="hint" id="level-hint" data-i18n="levelHint">Measured on 440 passages from 28 documents the model had not seen, against labels set by AI annotators: at the strict level 81% of the flags were right and 56% of the labelled concerns were found; balanced 64% and 71%; broad 46% and 79%.</p>
       <p class="hint" data-i18n="storageHint">Your text, decisions and notes are saved in this browser only (local storage) so they survive a reload. Use Clear review to remove them.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="source-meta" class="source-meta" hidden></div>
@@ -60,7 +69,7 @@
 
     <section class="rules" id="rules" aria-labelledby="rules-h">
       <h2 id="rules-h" data-i18n="rulesH">Your own rules</h2>
-      <p class="hint" data-i18n-html="rulesHint">Add a word or phrase you want to watch for. Your rules run next to the built-in taxonomy, are marked <span class="badge">Reviewer-added</span> in flags, exports and the printed report, and are saved in this browser. Share them as a JSON rule pack.</p>
+      <p class="hint" data-i18n-html="rulesHint">Add a word or phrase you want to watch for. Your rules run next to the built-in model, are marked <span class="badge">Reviewer-added</span> in flags, exports and the printed report, and are saved in this browser. Share them as a JSON rule pack.</p>
       <form id="rule-form" class="rule-form">
         <div class="field"><label for="rule-term" data-i18n="ruleTerm">Term or phrase</label><input id="rule-term" type="text" required maxlength="120" autocomplete="off"></div>
         <div class="field"><label for="rule-cat" data-i18n="ruleCat">Category</label><select id="rule-cat"></select></div>
@@ -77,7 +86,7 @@
 
     <section class="riskmap-wrap" id="riskmap-section" aria-labelledby="rm-h" hidden>
       <h2 id="rm-h" data-i18n="rmH">Risk map</h2>
-      <p class="hint" data-i18n="rmHint">Where trigger terms appear across the document, by category. Each lit cell is a passage; select it to jump there. Counts are matches, not severity.</p>
+      <p class="hint" data-i18n="rmHint">Where the flags fall across the document, by category. Each lit cell is a passage; select it to jump there. Counts are flags, not severity.</p>
       <div id="riskmap" class="riskmap"></div>
     </section>
 
@@ -102,7 +111,7 @@
         <div id="flag-groups"></div>
         <div class="export">
           <h3 data-i18n="exportH">Export review log</h3>
-          <p class="hint" data-i18n="exportHint">The log records each rule that fired, the passage text and your decision. Nothing leaves this browser unless you save the file.</p>
+          <p class="hint" data-i18n="exportHint">The log records each flag, why it was raised, the passage text and your decision. Nothing leaves this browser unless you save the file.</p>
           <div class="row">
             <button id="export-json" type="button" data-i18n="exportJson">Export JSON</button>
             <button id="export-md" type="button" data-i18n="exportMd">Export Markdown</button>
@@ -113,7 +122,7 @@
     </div>
     <section class="compare" id="compare" aria-labelledby="cmp-h">
       <h2 id="cmp-h" data-i18n="cmpH">Compare two versions</h2>
-      <p class="hint" data-i18n="cmpHint">Paste or load an earlier version A and a revised version B. Flags are paired by rule and by how similar the passage wording is (shared words, at least half). The result shows which flags appear, disappear or persist. A flag that disappears may mean the wording changed, not that a concern was addressed: read both passages.</p>
+      <p class="hint" data-i18n="cmpHint">Paste or load an earlier version A and a revised version B. Flags are paired by category (your own rules by rule) and by how similar the passage wording is (shared words, at least half). The result shows which flags appear, disappear or persist. A flag that disappears may mean the wording changed, not that a concern was addressed: read both passages.</p>
       <div class="cmp-inputs">
         <div class="field">
           <label for="ver-a" data-i18n="verA">Version A (earlier)</label>
@@ -156,6 +165,8 @@
 
   <script src="i18n.js"></script>
   <script src="taxonomy.js"></script>
+  <script src="detector.js"></script>
+  <script src="model.js"></script>
   <script src="engine.js"></script>
   <script src="fileimport.js"></script>
   <script src="sample.js"></script>

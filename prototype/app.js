@@ -14,8 +14,15 @@
   let sourceName = null; // null means pasted text, shown in the current language
   let pages = null; // [{ page, text }] when the document came from a PDF
   let sampleId = null; // "fictional", "sv" or "eu" when a built-in sample is loaded
-  const STORE_KEY = "risk-lens-review-v1";
+  const STORE_KEY = "risk-lens-review-v2"; // v2: flags come from the model, so v1 decisions no longer line up
   const RULES_KEY = "risk-lens-rules-v1";
+  const LEVEL_KEY = "risk-lens-level-v1";
+  const Model = window.RiskLensModel;
+  let level = Engine.LEVELS.includes(localStorage.getItem(LEVEL_KEY)) ? localStorage.getItem(LEVEL_KEY) : "balanced";
+  const isModel = (f) => (f.source || f.ruleSource) === "model";
+  // What the flag shows next to its passage link: the heaviest words for a
+  // model flag, the matched term for a reviewer rule.
+  const flagTerm = (f) => (isModel(f) ? (f.matchedTerm ? t("weighed", { term: f.matchedTerm }) : t("weighedNone")) : t("matched", { term: f.matchedTerm }));
   let rules = loadRules(); // reviewer-defined rules: [{ term, category, question }]
 
   function loadRules() {
@@ -241,9 +248,9 @@
     wrap.append(...[
       el("div", { class: "meta" },
         el("button", { type: "button", class: "linkbtn", onclick: () => goToPassage(f.passageIndex) }, passageLabel(f.passageIndex)),
-        t("matched", { term: f.matchedTerm }),
+        flagTerm(f),
         f.source === "reviewer" ? el("span", { class: "badge" }, t("reviewerAdded")) : null),
-      el("code", {}, f.rule),
+      isModel(f) ? null : el("code", {}, f.rule),
       f.question ? el("p", { class: "rq" }, t("yourQuestion"), el("em", {}, f.question)) : null,
       renderWhy(f),
       fs,
@@ -258,12 +265,20 @@
   function renderWhy(f) {
     const x = Engine.explainFlag(f, result);
     const d = el("details", { class: "why" }, el("summary", {}, t("why")));
-    const dl = el("dl", {},
-      el("dt", {}, t("rule")), el("dd", {}, el("code", {}, x.rule),
-        x.source === "reviewer" ? t("ruleReviewer") : t("ruleTaxonomy")),
-      el("dt", {}, t("pattern")), el("dd", {}, t("patternText", { p: x.pattern, n: x.matchCount, s: x.matchCount === 1 ? "" : (I18N.lang === "sv" ? "er" : "s") })),
-      el("dt", {}, t("inContext")), el("dd", { class: "ctx" }, x.context.before, el("mark", {}, x.context.match), x.context.after),
-      el("dt", {}, L(x.category).label || t("category")), el("dd", {}, L(x.category).description, " ", el("em", {}, L(x.category).question)));
+    const dl = el("dl", {});
+    if (x.source === "model") {
+      dl.append(
+        el("dt", {}, t("whySum")), el("dd", {}, t("whySumText", { s: x.sum.toFixed(2), t: x.threshold.toFixed(2), level: t(levelKey(x.level)).split(":")[0].toLowerCase() })),
+        el("dt", {}, t("whyWords")), el("dd", {}, x.words.length ? x.words.map((w) => `"${w}"`).join(", ") : t("whyListedNone")),
+        el("dt", {}, t("whyListed")), el("dd", {}, x.listedTerms.length ? x.listedTerms.map((w) => `"${w}"`).join(", ") : t("whyListedNone")),
+        el("dt", {}, t("rule")), el("dd", {}, el("code", {}, x.rule), t("ruleTaxonomy"), " ", t("whyModel")));
+    } else {
+      dl.append(
+        el("dt", {}, t("rule")), el("dd", {}, el("code", {}, x.rule), t("ruleReviewer")),
+        el("dt", {}, t("pattern")), el("dd", {}, t("patternText", { p: x.pattern, n: x.matchCount, s: x.matchCount === 1 ? "" : (I18N.lang === "sv" ? "er" : "s") })),
+        el("dt", {}, t("inContext")), el("dd", { class: "ctx" }, x.context.before, el("mark", {}, x.context.match), x.context.after));
+    }
+    dl.append(el("dt", {}, L(x.category).label || t("category")), el("dd", {}, L(x.category).description, " ", el("em", {}, L(x.category).question)));
     if (x.reviewerQuestion) dl.append(el("dt", {}, t("reviewerQuestion")), el("dd", {}, x.reviewerQuestion));
     dl.append(el("dt", {}, t("relatedChecks")), el("dd", {}, x.relatedAbsenceChecks.length
       ? el("ul", {}, ...x.relatedAbsenceChecks.map((c) => el("li", {}, el("strong", {}, I18N.check(c).label),
@@ -292,9 +307,11 @@
     for (const cat of TAXONOMY.map(L)) {
       const flags = result.flags.filter((f) => f.category === cat.id);
       if (!flags.length) continue;
+      const cv = Model.crossValidation[level][cat.id];
       const group = el("details", { class: "group", open: "", "data-cat": cat.id },
         el("summary", {}, `${cat.label} (${flags.length})`),
-        el("p", { class: "q" }, cat.description, " ", el("em", {}, cat.question)));
+        el("p", { class: "q" }, cat.description, " ", el("em", {}, cat.question)),
+        flags.some(isModel) && cv.flags ? el("p", { class: "hint measured" }, t("groupMeasured", { r: cv.right, n: cv.flags })) : null);
       flags.forEach((f) => group.append(renderFlag(f)));
       box.append(group);
     }
@@ -302,7 +319,7 @@
 
   function updateStatus() {
     if (!result) return;
-    const done = Object.values(reviews).filter((r) => r.decision).length;
+    const done = result.flags.filter((f) => reviews[f.id] && reviews[f.id].decision).length;
     $("status").textContent = t("status", { p: result.passages.length, f: result.flags.length, a: result.absences.length, d: done });
   }
 
@@ -312,7 +329,7 @@
       $("status").textContent = t("pasteFirst");
       return;
     }
-    result = pages ? Engine.analysePages(pages, rules) : Engine.analyse(text, rules);
+    result = pages ? Engine.analysePages(pages, rules, level) : Engine.analyse(text, rules, level);
     reviews = savedReviews && typeof savedReviews === "object" && !(savedReviews instanceof Event) ? savedReviews : {};
     renderPassages();
     renderFlagMap();
@@ -344,7 +361,8 @@
         category: category[f.category],
         matchedTerm: f.matchedTerm,
         rule: f.rule,
-        ruleSource: f.source === "reviewer" ? "reviewer-added" : "taxonomy",
+        ruleSource: f.source === "reviewer" ? "reviewer-added" : "model",
+        sensitivity: f.source === "reviewer" ? undefined : f.level,
         reviewerQuestion: f.question || undefined,
         passage: result.passages[f.passageIndex - 1].text,
         decision: reviews[f.id]?.decision || "not reviewed",
@@ -405,7 +423,7 @@
       const cat = TAXONOMY.map(L).find((c) => c.label === f.category);
       box.append(el("article", { class: "r-flag", "data-cat": cat ? cat.id : "" },
         el("h3", {}, `${f.page ? t("passagePage", { i: f.passageIndex, p: f.page }) : t("passage", { i: f.passageIndex })}: ${f.category}`, f.ruleSource === "reviewer-added" ? el("span", { class: "badge" }, t("reviewerAdded")) : null),
-        el("p", { class: "r-line" }, t("matchedDecision", { term: f.matchedTerm }), el("strong", {}, decisionText(f.decision)), f.note ? `. ${t("note")}: ${f.note}` : ""),
+        el("p", { class: "r-line" }, t(isModel(f) ? "weighedDecision" : "matchedDecision", { term: f.matchedTerm }), el("strong", {}, decisionText(f.decision)), f.note ? `. ${t("note")}: ${f.note}` : ""),
         el("blockquote", {}, f.passage),
         el("p", { class: "r-rule" }, f.rule)));
     }
@@ -433,6 +451,15 @@
   }
 
   $("analyse").addEventListener("click", () => analyse());
+  // Sensitivity: which threshold the model flags from. Decisions already made
+  // stay with their flags when the level changes.
+  function levelKey(l) { return "level" + l[0].toUpperCase() + l.slice(1); }
+  $("level").value = level;
+  $("level").addEventListener("change", () => {
+    level = $("level").value;
+    localStorage.setItem(LEVEL_KEY, level);
+    if (result) analyse(reviews);
+  });
   $("clear").addEventListener("click", clearReview);
   $("reviewer").addEventListener("input", save);
   $("load-sample").addEventListener("click", () => {
@@ -594,7 +621,7 @@
     const out = $("compare-out");
     out.replaceChildren();
     if (!ta.trim() || !tb.trim()) { $("compare-status").textContent = t("bothVersions"); return; }
-    const A = Engine.analyse(ta, rules), B = Engine.analyse(tb, rules);
+    const A = Engine.analyse(ta, rules, level), B = Engine.analyse(tb, rules, level);
     const c = Engine.compareVersions(A, B);
     $("compare-status").textContent = t("cmpStatus", { a: c.appeared.length, d: c.disappeared.length, p: c.persisted.length });
     const item = (f, res, tag) => el("li", { "data-cat": f.category },

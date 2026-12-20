@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kodark: blind märkning av 48 stycken</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; margin: 0; background: #f6f6f3; color: #1b1b1b; }
+    main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+    .passage { background: #fff; border: 1px solid #bbb; border-radius: .5rem; padding: 1rem 1.25rem; font-size: 1.1rem; margin: 1rem 0; }
+    fieldset { border: 1px solid #bbb; border-radius: .5rem; margin: 1rem 0; padding: .75rem 1rem; }
+    legend { font-weight: 600; padding: 0 .4rem; }
+    .cat { display: block; padding: .35rem 0; }
+    .cat small { display: block; color: #444; margin-left: 1.6rem; }
+    .cat input { margin-right: .5rem; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+    .row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+    button { font: inherit; padding: .5rem 1rem; border-radius: .4rem; border: 1px solid #1b1b1b; background: #fff; cursor: pointer; }
+    button.primary { background: #14284b; color: #fff; }
+    button:disabled { opacity: .4; cursor: default; }
+    progress { width: 100%; height: .6rem; }
+    .hint { color: #444; font-size: .92rem; }
+    kbd { border: 1px solid #888; border-radius: .25rem; padding: 0 .3rem; background: #fff; font-size: .85em; }
+    :focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kodark: vilka kategorier gäller för stycket?</h1>
+  <p class="hint">Läs <a href="Instruktioner.md">instruktionerna</a> först. Svaren sparas bara i den här webbläsaren tills du exporterar dem.</p>
+  <progress id="bar" max="48" value="0" aria-label="Antal bedömda stycken"></progress>
+  <p id="where" class="hint" role="status" aria-live="polite"></p>
+
+  <div class="passage" id="text" lang="sv"></div>
+
+  <fieldset>
+    <legend>Kategorier (kryssa ingen, en eller flera)</legend>
+    <div id="cats"></div>
+  </fieldset>
+
+  <label for="note">Kommentar (frivillig, till exempel om du tvekade)</label>
+  <textarea id="note" rows="2"></textarea>
+
+  <div class="row">
+    <button id="prev" type="button">Föregående</button>
+    <button id="next" type="button" class="primary">Klar med stycket, nästa</button>
+    <button id="export" type="button">Exportera svaren som CSV</button>
+  </div>
+  <p class="hint">Tangenter: <kbd>1</kbd> till <kbd>8</kbd> kryssar en kategori, <kbd>Enter</kbd> går vidare. Tangenterna gäller inte när du skriver i kommentarsfältet.</p>
+</main>
+<script src="passages.js"></script>
+<script>
+(function () {
+  const CATS = [
+    ["transparens", "Transparens", "Om berörda kan få veta att ett verktyg används, vad det gör och på vilken grund ett beslut fattades."],
+    ["ansvarsskyldighet", "Ansvarsskyldighet", "Vem som ansvarar för verktyget, dess resultat och dess fel."],
+    ["diskriminering", "Diskriminering", "Om vissa grupper kan behandlas sämre, direkt eller genom uppgifter som hänger ihop med en skyddad grund."],
+    ["integritet", "Integritet", "Hur personuppgifter samlas in, samkörs, lagras och delas."],
+    ["ifrågasätta", "Möjlighet att ifrågasätta", "Om den enskilde kan förstå, ifrågasätta och överklaga ett beslut."],
+    ["mänsklig kontroll", "Mänsklig kontroll", "Om en person med verkligt mandat granskar verktygets resultat innan det påverkar någon."],
+    ["säkerhet", "Säkerhet", "Skydd av system och data mot obehörig åtkomst, förlust eller manipulation."],
+    ["missbruk", "Missbruk", "Användning av verktyget eller dess data utöver det ursprungliga ändamålet, eller på sätt som kan skada."]
+  ];
+  const KEY = "risk-lens-kodark-v1";
+  const P = window.LABELLING_PASSAGES;
+  const $ = (id) => document.getElementById(id);
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+  let at = Math.max(0, P.findIndex((p) => !(state[p.id] && state[p.id].klar)));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } };
+  const answer = (p) => state[p.id] || (state[p.id] = { cats: [], klar: false, note: "" });
+
+  const box = $("cats");
+  CATS.forEach(([key, label, help], i) => {
+    const l = document.createElement("label");
+    l.className = "cat";
+    const input = document.createElement("input");
+    input.type = "checkbox"; input.value = key; input.id = "cat-" + i;
+    input.addEventListener("change", () => {
+      const a = answer(P[at]);
+      a.cats = CATS.map((c) => c[0]).filter((k, j) => $("cat-" + j).checked);
+      save();
+    });
+    const small = document.createElement("small");
+    small.textContent = help;
+    l.append(input, `${i + 1}. ${label}`, small);
+    box.append(l);
+  });
+
+  function show() {
+    const p = P[at], a = answer(p);
+    $("text").textContent = p.text;
+    $("text").lang = p.lang;
+    CATS.forEach(([key], i) => { $("cat-" + i).checked = a.cats.includes(key); });
+    $("note").value = a.note || "";
+    const done = P.filter((x) => state[x.id] && state[x.id].klar).length;
+    $("bar").value = done;
+    $("where").textContent = `Stycke ${at + 1} av ${P.length}. ${done} bedömda.` + (a.klar ? " Det här stycket är redan bedömt; du kan ändra det." : "");
+    $("prev").disabled = at === 0;
+    $("next").textContent = at === P.length - 1 ? "Klar med stycket" : "Klar med stycket, nästa";
+  }
+  $("note").addEventListener("input", () => { answer(P[at]).note = $("note").value; save(); });
+  $("prev").addEventListener("click", () => { if (at > 0) { at--; show(); } });
+  $("next").addEventListener("click", () => {
+    answer(P[at]).klar = true; save();
+    if (at < P.length - 1) at++;
+    show();
+    window.scrollTo(0, 0);
+  });
+  $("export").addEventListener("click", () => {
+    const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+    const head = ["nr", "id", "språk", "text", ...CATS.map((c) => c[0]), "klar", "kommentar"];
+    const rows = P.map((p) => {
+      const a = answer(p);
+      return [p.nr, p.id, p.lang, q(p.text), ...CATS.map(([k]) => (a.cats.includes(k) ? "x" : "")), a.klar ? "x" : "", q(a.note || "")].join(";");
+    });
+    const blob = new Blob(["\ufeff" + head.join(";") + "\n" + rows.join("\n") + "\n"], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "kodark-ifyllt.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-8]$/.test(e.key)) { const c = $("cat-" + (Number(e.key) - 1)); c.checked = !c.checked; c.dispatchEvent(new Event("change")); e.preventDefault(); }
+    if (e.key === "Enter" && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") { $("next").click(); e.preventDefault(); }
+  });
+  show();
+})();
+</script>
+</body>
+</html>

@@ -4,19 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How well does it work? Public Decision Risk Lens</title>
-  <meta name="description" content="Measured precision and recall of the Risk Lens flags on a hand-annotated tuning set and on a blind-labelled held-out set of new documents, with the method and its limits.">
+  <meta name="description" content="Measured precision and recall of the Risk Lens flags on 440 passages from 28 documents the model had not seen, labelled by AI annotators, with the method and where the tool fails.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.dataset.motion = localStorage.getItem('risk-lens-motion') === 'off' ? 'off' : 'on';</script>
   <style>
-    .eval { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.55; }
+    .eval { max-width: 50rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.55; }
     .eval table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+    .eval caption { text-align: left; font-weight: 600; padding-bottom: .35rem; }
     .eval th, .eval td { padding: .35rem .5rem; border-bottom: 1px solid currentColor; text-align: right; }
     .eval th[scope=row], .eval thead th:first-child { text-align: left; }
     .eval tfoot { font-weight: 700; }
+    .eval li { margin: .5rem 0; }
     .eval section + section { margin-top: 3rem; padding-top: 2rem; border-top: 2px solid currentColor; }
     .eval-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .eval-nav .ctl-btn { text-decoration: none; }
+    .eval .scroll { overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -25,219 +28,229 @@
 
   <section id="en" lang="en">
     <h1>How well does it work?</h1>
-    <p>The tool flags passages with visible word patterns. To see how often those flags are right, every passage of the three built-in samples (Förvaltningslagen 28 to 33 §§, AI Act articles 14 and 86, and the fictional home-care decision; 54 passages in all) was read and labelled by hand: for each passage, which of the eight categories a reviewer would genuinely want to ask about. Then the engine ran on the same passages.</p>
-    <p><strong>Precision</strong>: of the flags the tool raised, how many were right. <strong>Recall</strong>: of the things that deserved a flag, how many the tool caught. A flag counts once per passage and category.</p>
-    <table>
-      <caption>Before and after the fixes from the error analysis (51 expected labels)</caption>
-      <thead><tr><th>Category</th><th>Labels</th><th>Precision before</th><th>Recall before</th><th>Precision after</th><th>Recall after</th></tr></thead>
-      <tbody><tr><th scope=row>transparency</th><td>13</td><td>55%</td><td>46%</td><td>71%</td><td>92%</td></tr><tr><th scope=row>accountability</th><td>9</td><td>100%</td><td>22%</td><td>100%</td><td>22%</td></tr><tr><th scope=row>discrimination</th><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th scope=row>privacy</th><td>3</td><td>50%</td><td>33%</td><td>50%</td><td>33%</td></tr><tr><th scope=row>contestability</th><td>9</td><td>100%</td><td>89%</td><td>100%</td><td>89%</td></tr><tr><th scope=row>human-oversight</th><td>10</td><td>100%</td><td>30%</td><td>100%</td><td>70%</td></tr><tr><th scope=row>security</th><td>1</td><td>50%</td><td>100%</td><td>50%</td><td>100%</td></tr><tr><th scope=row>misuse</th><td>2</td><td>50%</td><td>50%</td><td>67%</td><td>100%</td></tr></tbody>
-      <tfoot><tr><th scope=row>All</th><td>51</td><td>76%</td><td>51%</td><td>82%</td><td>73%</td></tr></tfoot>
-    </table>
+    <p>The tool marks passages a reviewer should read first. To see how often a mark is right, the tool is run on passages where annotators have already said which of the eight categories apply, and the two are compared. <strong>Precision</strong> is the share of the tool's flags that the annotators agree with. <strong>Recall</strong> is the share of the annotators' labels that the tool found. A flag counts once per passage and category.</p>
+    <p><strong>Every label on this page was set by AI annotators</strong> (Claude Sonnet), working from the <a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/annotation-guide.md">annotation guide</a>. No lawyer, caseworker or other person has checked them yet. The numbers therefore say how well the tool agrees with those annotators. A blind sheet for a human check is prepared in the repository (<code>labelling/</code>) and has not been filled in.</p>
 
-    <h2>Held-out test: documents the engine has never seen</h2>
-    <p>The numbers above are optimistic because the fixes were made on the same passages. To get an honest figure, 30 passages were taken from seven real Swedish and EU documents on automated decision-making that the engine had never been tuned on. The passages were chosen by reading, for substance, not by running the engine. They were labelled blind: the annotator read only the category descriptions and review questions, and the labels were committed to git before the engine first ran on them. The engine was not changed before this first score. <strong>The held-out column was the honest estimate at that point</strong>; the precision round below then used it for development.</p>
-    <table>
-      <caption>Tuning set (54 passages, the samples) next to held-out set (30 passages, new documents)</caption>
-      <thead><tr><th>Category</th><th>Tuning precision</th><th>Tuning recall</th><th>Tuning F1</th><th>Labels</th><th>Held-out precision</th><th>Held-out recall</th><th>Held-out F1</th><th>Labels</th></tr></thead>
-      <tbody><tr><th scope=row>transparency</th><td>71%</td><td>92%</td><td>80%</td><td>13</td><td>48%</td><td>86%</td><td>62%</td><td>14</td></tr><tr><th scope=row>accountability</th><td>100%</td><td>22%</td><td>36%</td><td>9</td><td>80%</td><td>50%</td><td>62%</td><td>8</td></tr><tr><th scope=row>discrimination</th><td>100%</td><td>100%</td><td>100%</td><td>4</td><td>27%</td><td>60%</td><td>37%</td><td>5</td></tr><tr><th scope=row>privacy</th><td>50%</td><td>33%</td><td>40%</td><td>3</td><td>54%</td><td>88%</td><td>67%</td><td>8</td></tr><tr><th scope=row>contestability</th><td>100%</td><td>89%</td><td>94%</td><td>9</td><td>60%</td><td>50%</td><td>55%</td><td>6</td></tr><tr><th scope=row>human-oversight</th><td>100%</td><td>70%</td><td>82%</td><td>10</td><td>67%</td><td>77%</td><td>71%</td><td>13</td></tr><tr><th scope=row>security</th><td>50%</td><td>100%</td><td>67%</td><td>1</td><td>33%</td><td>100%</td><td>50%</td><td>1</td></tr><tr><th scope=row>misuse</th><td>67%</td><td>100%</td><td>80%</td><td>2</td><td>6%</td><td>50%</td><td>11%</td><td>2</td></tr></tbody>
-      <tfoot><tr><th scope=row>All</th><td>82%</td><td>73%</td><td>77%</td><td>51</td><td>44%</td><td>72%</td><td>55%</td><td>57</td></tr></tfoot>
-    </table>
-    <p>Recall holds up (73% to 72%): the tool still finds most of what deserves a flag. Precision falls from 82% to 44%: on new text, more than half of the flags are false alarms. The main causes, which the precision round below addressed:</p>
-    <ul>
-      <li>"kontroll" and "control" fire as misuse on manual controls, quality control and on the GDPR word "controller" (15 false alarms, misuse precision 6%).</li>
-      <li>"profiling" and "profilering" fire as discrimination on every mention of profiling, even where nothing about groups is said.</li>
-      <li>"automatiser", "automated decision" and "AI-system" fire as transparency or human oversight in any passage that merely mentions automation; "underrätt" fires on notices about delays.</li>
-      <li>"GDPR", "personuppgift" and "personal data" fire as privacy wherever the law is named; "säkerhet" and "tredjeland" fire as security.</li>
-      <li>Misses: accountability phrased as "personuppgiftsansvarig", "controller" or "responsible"; reasons and challenge phrased as "provide reasons" or "explain the rationale"; bias phrased as "bias"; human review phrased as "a human being reviews".</li>
-    </ul>
-    <p>Single annotator: both sets were labelled by one AI agent. A second, human annotator would be needed to know how much of the gap is the engine and how much is the labels. The SCHUFA judgment (C-634/21) was a candidate but skipped: EUR-Lex returned only the case header to scripts.</p>
-    <p>Sources (number of passages in brackets). Swedish official documents are reused under 9 § upphovsrättslagen; EU documents under Commission Decision 2011/833/EU and the institutions' reuse notices.</p>
-    <ul><li><a href="https://www.jo.se/besluten/ett-fel-i-forsakringskassans-automatiserade-behandling-av-ett-arende-om-sjukpenninggrundande-inkomst-fick-till-foljd-att-den-forsakrade-aterkallade-ett-overklagande-varigenom-hon-fororsakades-en-ratt/">JO, dnr 4778-2006 (2008-01-21): Ett fel i Försäkringskassans automatiserade behandling ...</a> (2)</li><li><a href="https://www.jo.se/besluten/en-undersokning-av-hur-11-och-12-%c2%a7%c2%a7-forvaltningslagen-tillampas-hos-nagra-olika-myndigheter/">JO, dnr 3232-2023 (2023-06-19): En undersökning av hur 11 och 12 §§ förvaltningslagen tillämpas</a> (3)</li><li><a href="https://www.jo.se/app/uploads/2024/05/remissyttrande-r-32-2024.pdf">JO, dnr R 32-2024 (2024-05-02): Yttrande över Skatteverkets promemoria om uppgift om beslutsfattare</a> (1)</li><li><a href="https://www.riksrevisionen.se/download/18.2008b69c18bd0f6ed3f2a460/1605694925646/RiR%202020_22%20Anpassad.pdf">Riksrevisionen, RiR 2020:22: Automatiserat beslutsfattande i statsförvaltningen</a> (7)</li><li><a href="https://www.imy.se/globalassets/dokument/rapporter/gdpr-vid-anvandning-av-generativ-ai_imy-2024-9162.pdf">IMY, IMY-2024-9162: GDPR vid användning av generativ AI</a> (4)</li><li><a href="https://ec.europa.eu/newsroom/article29/redirection/document/49826">Article 29 Working Party, WP251rev.01: Guidelines on automated individual decision-making and profiling</a> (11)</li><li><a href="https://www.ombudsman.europa.eu/en/doc/closing-note/en/196934">European Ombudsman, SI/4/2024/MIK (2024-12-05): Closing note on how the Commission decides on and uses AI</a> (2)</li></ul>
-    <p>Reproduce: <code>npm run eval -- heldout</code>. Excerpts, metadata and reasons for every label: <code>prototype/eval/heldout.json</code>.</p>
-    <h2>Precision round: fewer false alarms</h2>
-    <p>The error list above was then used to cut false alarms. Both the tuning set and the held-out set were used to develop the change, so <strong>the held-out set is now development data, not an independent test</strong>, and the numbers below are optimistic. A fresh frozen test set of new documents has been labelled and will be scored once, after this change.</p>
-    <p>The main change is a context gate: terms that only name a topic flag a passage only when a word pointing at the actual concern appears in the same passage. "profiling" needs a group, protected-ground or outcome word for discrimination; "automatiser" and "automated processing" need a decision or explanation word for transparency and a review or person word for human oversight; "underrätt" needs a decision, reasons or appeal word; "GDPR" needs a personal-data word; "säkerhet" and "tredjeland" need a systems or access word. The rule text of a gated flag names the cue. "control" and "kontroll" were removed from misuse (function creep, abuse and ändamålsglidning added), and general phrasings for missed labels were added (accountab, personuppgiftsansvarig, provide reasons, rationale, bias, discriminat, human intervention). "controller" was tested for accountability and left out: it added seven false alarms on GDPR text.</p>
-    <table>
-      <caption>After the precision round: tuning set and held-out set, both now development data</caption><thead><tr><th>Category</th><th>Tuning precision</th><th>Tuning recall</th><th>Tuning F1</th><th>Labels</th><th>Held-out precision</th><th>Held-out recall</th><th>Held-out F1</th><th>Labels</th></tr></thead>
-      <tbody><tr><th scope=row>transparency</th><td>69%</td><td>85%</td><td>76%</td><td>13</td><td>57%</td><td>86%</td><td>69%</td><td>14</td></tr><tr><th scope=row>accountability</th><td>100%</td><td>22%</td><td>36%</td><td>9</td><td>83%</td><td>63%</td><td>71%</td><td>8</td></tr><tr><th scope=row>discrimination</th><td>80%</td><td>100%</td><td>89%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>5</td></tr><tr><th scope=row>privacy</th><td>50%</td><td>33%</td><td>40%</td><td>3</td><td>58%</td><td>88%</td><td>70%</td><td>8</td></tr><tr><th scope=row>contestability</th><td>100%</td><td>89%</td><td>94%</td><td>9</td><td>71%</td><td>83%</td><td>77%</td><td>6</td></tr><tr><th scope=row>human-oversight</th><td>100%</td><td>70%</td><td>82%</td><td>10</td><td>71%</td><td>92%</td><td>80%</td><td>13</td></tr><tr><th scope=row>security</th><td>100%</td><td>100%</td><td>100%</td><td>1</td><td>33%</td><td>100%</td><td>50%</td><td>1</td></tr><tr><th scope=row>misuse</th><td>100%</td><td>100%</td><td>100%</td><td>2</td><td>0%</td><td>0%</td><td>0%</td><td>2</td></tr></tbody>
-      <tfoot><tr><th scope=row>All</th><td>84%</td><td>71%</td><td>77%</td><td>51</td><td>65%</td><td>82%</td><td>73%</td><td>57</td></tr></tfoot>
-    </table>
-    <p>Held-out precision rose from 44% to 65% and recall from 72% to 82%; tuning precision rose from 82% to 84% while recall fell from 73% to 71%. Most remaining held-out false alarms are transparency flags on AI and algorithm mentions, which the tuning labels count as relevant.</p>
-    <h3>The frozen test: the honest number</h3>
-    <p>A third set, 26 passages from six further documents (an IMY supervisory decision on Försäkringskassan's machine-learning risk profile, a Försäkringskassan report, Statskontoret, SOU 2018:25, the Equality Ombudsman and the UK Centre for Data Ethics and Innovation), was labelled blind on a separate branch while the precision round was being made, and scored once afterwards, with the engine before and after the change. Nobody tuned anything on it.</p>
-    <table>
-      <caption>Frozen test set (26 passages, 43 labels), scored once</caption>
-      <thead><tr><th>Engine</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>Before the precision round</th><td>36%</td><td>63%</td><td>46%</td></tr>
-      <tr><th scope=row>After the precision round</th><td>42%</td><td>72%</td><td>53%</td></tr></tbody>
-    </table>
-    <p>The change helps on unseen documents, but far less than the development numbers suggested: 42% precision, not 65%. This is the figure to quote. More than half of the flags on new documents are still false alarms, mostly transparency and human-oversight flags raised by a mere mention of AI, machine learning or automation. The tuning and held-out labels disagree on whether such a mention is itself a transparency concern, so the next step is a written annotation guideline, not more patterns.</p>
-    <h2>Definitions: the annotation guide</h2>
-    <p>The <a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/annotation-guide.md">annotation guide</a> now defines every category, with what counts, what does not and invented borderline examples. Its key rule: a passage that only mentions automation, an algorithm, a model or AI is not a transparency or human-oversight concern by itself. The tool shows such a passage with a neutral "Mentions automation" tag, which is not a risk flag and is not counted in the progress meter, the summary or the evaluation. Transparency needs the passage to be about what people can know (information, explanation, documentation, secrecy); human oversight needs it to be about a person checking, correcting or overruling, or an outcome reaching someone with no human step.</p>
-    <p>The tuning and held-out sets were re-read against the guide without running the engine and committed before any evaluation. Four tuning labels were removed (<a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/relabel-log.md">relabel log</a>); no held-out label changed. The frozen test set keeps its original labels, made before the guide existed.</p>
-    <table>
-      <caption>After the annotation guide (precision / recall)</caption>
-      <thead><tr><th>Set</th><th>Labels</th><th>Previous engine, previous labels</th><th>Previous engine, guide labels</th><th>New engine, guide labels</th></tr></thead>
-      <tbody><tr><th scope=row>Tuning</th><td>47 (was 51)</td><td>84% / 71%</td><td>74% / 68%</td><td>89% / 66%</td></tr>
-      <tr><th scope=row>Held-out (development)</th><td>57</td><td>65% / 82%</td><td>65% / 82%</td><td>69% / 82%</td></tr>
-      <tr><th scope=row>Frozen test (labels from before the guide)</th><td>43</td><td>42% / 72%</td><td>42% / 72%</td><td>48% / 70%</td></tr></tbody>
-    </table>
-    <p>On the frozen test set precision rose from 42% to 48% (ten fewer false alarms) and recall fell from 72% to 70% (one transparency label lost, where documentation of algorithms is discussed with a word form the new gate does not recognise; it was not fixed, because tuning on the frozen set is not allowed). The gap between the development sets (69% to 89% precision) and the frozen set (48%) is itself a finding: part of it is that the frozen labels were made before the guide, part is that the patterns still fire on words that do not carry the concern. The frozen set has now been seen twice, so a new blind test set labelled with the guide is needed for the next honest number.</p>
-    <h2>Three annotators and a fresh test: the current honest number</h2>
-    <p>Every earlier set was labelled by one annotator. To check whether the guide gives the same labels in other hands, three annotators labelled 56 passages independently: a new test set of 30 passages from nine further documents (two Swedish court rulings on automated decisions, Arbetsförmedlingen's own description of its profiling model and its public page about it, an ISF review of automation in social insurance, an IMY decision about a municipal school platform, and three UK reports on the 2020 exam-grading algorithm and on AI in public life), and the 26 passages of the earlier frozen set. They worked only from the guide, the category definitions and the texts, each in a different random order, without the engine, the old labels or each other's work. A label counts when two of three give it. The raw annotations are in <code>prototype/eval/annotations/</code>; <code>npm run agreement</code> recomputes the agreement.</p>
-    <table>
-      <caption>Agreement between three annotators (56 passages): Fleiss' kappa</caption>
-      <thead><tr><th>Category</th><th>Kappa</th><th>All three agree</th></tr></thead>
-      <tbody><tr><th scope=row>transparency</th><td>0.97</td><td>98%</td></tr><tr><th scope=row>accountability</th><td>0.73</td><td>95%</td></tr><tr><th scope=row>discrimination</th><td>0.95</td><td>96%</td></tr><tr><th scope=row>privacy</th><td>0.88</td><td>93%</td></tr><tr><th scope=row>contestability</th><td>1.00</td><td>100%</td></tr><tr><th scope=row>human-oversight</th><td>0.89</td><td>95%</td></tr><tr><th scope=row>security</th><td>1.00</td><td>100%</td></tr><tr><th scope=row>misuse</th><td>0.90</td><td>98%</td></tr></tbody>
-      <tfoot><tr><th scope=row>All, pooled</th><td>0.93</td><td></td></tr></tfoot>
-    </table>
-    <p>Read this agreement with care. All three annotators are instances of the same AI model with different instructions, so they share blind spots; three people would almost certainly agree less. What it does show is that the guide is precise enough to give the same answer when read again, and that accountability is the least settled category. On the earlier frozen set the majority differed from the single annotator in 16 of 208 judgements, mostly discrimination added and accountability removed.</p>
-    <table>
-      <caption>Engine scored against the majority labels (scored once)</caption>
-      <thead><tr><th>Set</th><th>Passages</th><th>Labels</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>New test set, nine documents</th><td>30</td><td>40</td><td>48%</td><td>63%</td><td>54%</td></tr>
-      <tr><th scope=row>Earlier frozen set, relabelled</th><td>26</td><td>45</td><td>53%</td><td>73%</td><td>62%</td></tr></tbody>
-    </table>
-    <p>The new test set is now the number to quote: about half of the flags on unseen documents point at a real concern, and about two in three real concerns are flagged. The weakest categories are human oversight (precision 25%, recall 33%) and accountability (22% precision): the two court rulings and the ISF review talk about automated examination and responsibility in ways the patterns misread. These are tasks for the next round, which will need yet another unseen set.</p>
-    <h3>A second fresh test set</h3>
-    <p>To check that one test set was not a fluke, a second one was built the same way: 30 passages from eight further documents (JO's review of Domstolsverket's DiBa system and of Migrationsverket's handling of delay complaints, two decisions by the Irish Data Protection Commission on council surveillance, the Norwegian Data Protection Authority on AI and privacy, DIGG and Lantmäteriet on automation, the UK Public Accounts Committee on AI in government, and the European Data Protection Supervisor on explainable AI), labelled by three new independent annotators. Their agreement was lower, 0.84 pooled, and lowest for transparency (0.69): texts about explainability sit right on the guide's line between mentioning automation and raising a concern.</p>
-    <table>
-      <caption>Engine on two fresh test sets, each scored once</caption>
-      <thead><tr><th>Set</th><th>Documents</th><th>Labels</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>test3</th><td>9</td><td>40</td><td>48%</td><td>63%</td><td>54%</td></tr>
-      <tr><th scope=row>test4</th><td>8</td><td>47</td><td>45%</td><td>57%</td><td>50%</td></tr></tbody>
-    </table>
-    <p>The two sets agree. On documents it has not seen, about half of the tool's flags point at a real concern, and it finds roughly three in five of the concerns a reviewer would want flagged. For an advisory tool whose flags a person reviews one by one, that is useful as a first pass and not good enough to rely on alone. A small learned model was tried next to the rules and did clearly worse on this little data (<a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/model-experiment.md">the experiment</a>).</p>
+    <h2>The current measurement</h2>
+    <p>124 public documents were fetched from the Riksdag, GOV.UK and the EU Publications Office: government inquiries, bills, committee reports, audit reports, EU regulations, UK guidance and UK records of algorithmic tools. Before any of them was read, a quarter of the document families were set aside as test documents with a fixed random seed. A family is a set of documents that share text, such as an inquiry and the bill built on it. The test set, <code>test5</code>, holds 440 passages from the 28 documents that were set aside. Nobody chose the passages: 298 were drawn at random, which is what a reviewer meets when a whole document is loaded, and 142 were drawn from passages that hold a broad topic word. Three annotators labelled each passage in a different order, and a label counts when two of the three gave it. They gave 286 labels.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test5: 440 passages from 28 documents, 286 labels</caption>
+      <thead><tr><th>Tool</th><th>Flags</th><th>Right</th><th>False alarms</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody><tr><th scope=row>Keyword rules alone (the tool before December 2026)</th><td>284</td><td>151</td><td>133</td><td>135</td><td>53%</td><td>53%</td></tr>
+      <tr><th scope=row>Model, strict level</th><td>200</td><td>161</td><td>39</td><td>125</td><td>81%</td><td>56%</td></tr>
+      <tr><th scope=row>Model, balanced level (the default)</th><td>319</td><td>204</td><td>115</td><td>82</td><td>64%</td><td>71%</td></tr>
+      <tr><th scope=row>Model, broad level</th><td>487</td><td>225</td><td>262</td><td>61</td><td>46%</td><td>79%</td></tr></tbody>
+    </table></div>
+    <p>At the default level 64% of the flags are right and 71% of the labelled concerns are found. The keyword rules reach 53% and 53% on the same passages. The test set comes from 28 documents, and passages from one document resemble each other, so the figures would move with another draw of documents: resampling whole documents gives a precision of 54 to 72% and a recall of 62 to 78% in 95% of the draws.</p>
+    <p>On the randomly drawn passages alone the model has precision 64% and recall 67% (179 labels). On the topic-word passages it has 64% and 79% (107 labels).</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test5 by category, model at the balanced level, with the keyword rules for comparison</caption>
+      <thead><tr><th>Category</th><th>Labels</th><th>Right</th><th>False alarms</th><th>Missed</th><th>Precision</th><th>Recall</th><th>Keyword precision</th><th>Keyword recall</th></tr></thead>
+      <tbody><tr><th scope=row>Transparency</th><td>31</td><td>20</td><td>33</td><td>11</td><td>38%</td><td>65%</td><td>30%</td><td>42%</td></tr>
+      <tr><th scope=row>Accountability</th><td>31</td><td>20</td><td>14</td><td>11</td><td>59%</td><td>65%</td><td>41%</td><td>39%</td></tr>
+      <tr><th scope=row>Discrimination</th><td>35</td><td>23</td><td>8</td><td>12</td><td>74%</td><td>66%</td><td>62%</td><td>69%</td></tr>
+      <tr><th scope=row>Privacy</th><td>119</td><td>99</td><td>16</td><td>20</td><td>86%</td><td>83%</td><td>82%</td><td>58%</td></tr>
+      <tr><th scope=row>Contestability</th><td>15</td><td>9</td><td>3</td><td>6</td><td>75%</td><td>60%</td><td>39%</td><td>60%</td></tr>
+      <tr><th scope=row>Human oversight</th><td>21</td><td>19</td><td>20</td><td>2</td><td>49%</td><td>90%</td><td>38%</td><td>57%</td></tr>
+      <tr><th scope=row>Security</th><td>19</td><td>12</td><td>16</td><td>7</td><td>43%</td><td>63%</td><td>40%</td><td>53%</td></tr>
+      <tr><th scope=row>Misuse</th><td>15</td><td>2</td><td>5</td><td>13</td><td>29%</td><td>13%</td><td>22%</td><td>13%</td></tr></tbody>
+      <tfoot><tr><th scope=row>All</th><td>286</td><td>204</td><td>115</td><td>82</td><td>64%</td><td>71%</td><td>53%</td><td>53%</td></tr></tfoot>
+    </table></div>
+    <h3>Two things to know about this number</h3>
+    <p><strong>The set was scored twice.</strong> The model was trained and committed, and test5 was then scored for the first time: 204 right, 113 false alarms, 82 missed. After that, one change was made. On the older development sets the model gave too much weight to headings and one-line passages, so a floor was added that keeps a very short passage from being weighed like a full paragraph. The floor was chosen on those older sets, not on test5. With it, test5 gives 204 right, 115 false alarms and 82 missed, which is the row in the table.</p>
+    <p><strong>Five test passages have a near-identical twin among the training passages.</strong> No training passage comes from a test document or from a document in the same family, but different documents quote the same laws: an article of the Law Enforcement Directive that repeats the GDPR, a definition from the AI Act cited in two inquiries. Without those five passages the model has precision 65% and recall 71%.</p>
+    <h3>How much the annotators agree</h3>
+    <p>The three annotators had different instructions: one neutral, one told to leave a label out when in doubt, one told to give it when in doubt. Their agreement is high, and they share a model, so they agree more than three people would.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>Agreement between the three annotators on test5 (Fleiss' kappa)</caption>
+      <thead><tr><th>Category</th><th>Kappa</th><th>All three agree</th><th>Majority says yes</th></tr></thead>
+      <tbody><tr><th scope=row>Transparency</th><td>0.84</td><td>97%</td><td>31</td></tr>
+      <tr><th scope=row>Accountability</th><td>0.66</td><td>93%</td><td>31</td></tr>
+      <tr><th scope=row>Discrimination</th><td>0.80</td><td>95%</td><td>35</td></tr>
+      <tr><th scope=row>Privacy</th><td>0.90</td><td>94%</td><td>119</td></tr>
+      <tr><th scope=row>Contestability</th><td>0.75</td><td>98%</td><td>15</td></tr>
+      <tr><th scope=row>Human oversight</th><td>0.84</td><td>98%</td><td>21</td></tr>
+      <tr><th scope=row>Security</th><td>0.83</td><td>98%</td><td>19</td></tr>
+      <tr><th scope=row>Misuse</th><td>0.91</td><td>99%</td><td>15</td></tr></tbody>
+      <tfoot><tr><th scope=row>All categories pooled</th><td>0.84</td><td></td><td></td></tr></tfoot>
+    </table></div>
 
-    <h2>Round 4: oversight and accountability (development numbers)</h2>
-    <p>Human oversight now also fires when a passage says a case is decided or examined without a person, or describes how far manual review goes ("utan handläggare", "ingen manuell kontroll", "individuell prövning", "faktisk prövning", "no human", "human in the loop", "case-by-case", two natural persons verifying). "handläggare" and "oversight" flag only next to a review, check or human-step cue, so a caseworker named as a contact or a regulator's oversight of a sector is not flagged. Accountability words ("ansvar", "responsible") flag only when the passage says responsibility is unclear, shared, split, shifted or tied to an error, not for every named body; new patterns cover who decided and recorded dissent, "ansvarsfördelning", "oklart vem", "who is responsible" and the provider/deployer split. All three sets below were used to develop this round, so these are development numbers, not an honest estimate.</p>
-    <table>
-      <caption>Round 4 (precision / recall), development numbers</caption>
-      <thead><tr><th>Set</th><th>Labels</th><th>Overall before</th><th>Overall after</th><th>Accountability</th><th>Human oversight</th></tr></thead>
-      <tbody><tr><th scope=row>Tuning (gold)</th><td>47</td><td>89% / 66%</td><td>87% / 87%</td><td>100% / 22% to 82% / 100%</td><td>86% / 67% to 90% / 100%</td></tr>
-      <tr><th scope=row>Held-out (development)</th><td>57</td><td>69% / 82%</td><td>70% / 86%</td><td>83% / 63% to 86% / 75%</td><td>75% / 92% to 76% / 100%</td></tr>
-      <tr><th scope=row>test2 (development in this round)</th><td>43</td><td>48% / 70%</td><td>52% / 74%</td><td>33% / 20% to 75% / 60%</td><td>50% / 100% to 56% / 100%</td></tr></tbody>
-    </table>
-    <h2>What was changed</h2>
+    <h2>Two earlier sets</h2>
+    <p>Before test5 there were two smaller sets, test3 and test4: 30 excerpts each, picked by reading for substance from 9 and 8 documents (court rulings, ombudsman decisions, supervisory decisions, UK and EU reports), and labelled the same way. The model's training documents share nothing with them. Their error lists were read when the keyword rules were diagnosed in December 2026, but no rule or weight was changed because of them.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test3 and test4, hand-picked excerpts of about 200 words</caption>
+      <thead><tr><th>Set</th><th>Labels</th><th>Keyword precision</th><th>Keyword recall</th><th>Model precision</th><th>Model recall</th></tr></thead>
+      <tbody><tr><th scope=row>test3</th><td>40</td><td>48%</td><td>65%</td><td>62%</td><td>65%</td></tr>
+      <tr><th scope=row>test4</th><td>47</td><td>47%</td><td>57%</td><td>61%</td><td>60%</td></tr></tbody>
+    </table></div>
+    <p>On these excerpts the model raises fewer false alarms than the keyword rules and finds about as much. With 40 and 47 labels each, a difference of a few points means little.</p>
+
+    <h2>Why the keyword rules stopped improving</h2>
+    <p>Until December 2026 the tool was a list of trigger words with context rules. It went through four rounds of tuning. Each round raised the numbers on the sets it was tuned on, up to 87% precision and 87% recall on the tuning set, and each time a fresh set came back near 45 to 50% precision.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>The keyword rules, round by round</caption>
+      <thead><tr><th>Set</th><th>Annotators</th><th>Passages</th><th>Labels</th><th>Precision</th><th>Recall</th><th>Status</th></tr></thead>
+      <tbody><tr><th scope=row>Tuning set (the three samples), first error analysis</th><td>one</td><td>54</td><td>51</td><td>82%</td><td>73%</td><td>development</td></tr>
+      <tr><th scope=row>Held-out (7 documents), first score</th><td>one</td><td>30</td><td>57</td><td>44%</td><td>72%</td><td>fresh at the time</td></tr>
+      <tr><th scope=row>test2 (6 documents), after the precision round</th><td>one</td><td>26</td><td>43</td><td>42%</td><td>72%</td><td>fresh at the time</td></tr>
+      <tr><th scope=row>Tuning set, after round 4</th><td>one</td><td>54</td><td>47</td><td>87%</td><td>87%</td><td>development</td></tr>
+      <tr><th scope=row>test3 (9 documents), scored once</th><td>three</td><td>30</td><td>40</td><td>48%</td><td>63%</td><td>fresh</td></tr>
+      <tr><th scope=row>test4 (8 documents), scored once</th><td>three</td><td>30</td><td>47</td><td>45%</td><td>57%</td><td>fresh</td></tr></tbody>
+    </table></div>
+    <p>The errors on test3 and test4 show why more rules would not help. The rules missed 34 labels, and in 32 of those 34 cases the passage held none of the category's trigger words: an ombudsman decision criticising an agency for never sending its automated decisions to a person's legal representative is about contestability and uses no word on the list. The 58 false alarms were spread over 30 different terms, the largest ("automatiser") causing 10. There was no single rule to fix.</p>
+
+    <h2>How the model works</h2>
+    <p>For each category the model holds a weight for every word, word pair and four-letter word fragment it has seen often enough, and for every keyword rule. It adds up the weights of what occurs in a passage and flags the category when the sum passes a threshold. The three sensitivity levels are three thresholds. Because the model is a plain sum, the tool can show which words pushed a passage over the line, and it runs in the browser from one file of numbers.</p>
+    <p>The weights were learned from 3,055 passages from 96 documents, each labelled by one AI annotator. To check the model without touching the test set, the training documents were split into five groups, and each group was scored by a model trained on the other four, so no passage was scored by a model that had seen its own document family. The thresholds were picked from those scores.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>Cross-validation on the training documents (3,055 passages, 1,796 labels)</caption>
+      <thead><tr><th>Tool</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody><tr><th scope=row>Keyword rules alone</th><td>45%</td><td>48%</td></tr>
+      <tr><th scope=row>Model, strict</th><td>76%</td><td>55%</td></tr>
+      <tr><th scope=row>Model, balanced</th><td>62%</td><td>69%</td></tr>
+      <tr><th scope=row>Model, broad</th><td>45%</td><td>80%</td></tr></tbody>
+    </table></div>
+    <p>The model was still improving when the labelled passages ran out. Trained on 382, 764, 1,528 and 3,055 passages it reached an F1 (the balance of precision and recall) of 38%, 40%, 59% and 65%. More labelled passages would probably help.</p>
+    <p>Two other approaches were tried and are not in the tool. The same kind of model trained on only 140 passages, in November 2026, did worse than the keyword rules. A small multilingual sentence encoder (multilingual-e5-small, a 118 MB download in a browser) with the same cross-validation reached an F1 of 59%, against 65% for the model in the tool.</p>
+
+    <h2>Where it fails</h2>
     <ul>
-      <li>Swedish inflection: the phrase patterns "automatiserat beslut" and "automatiserad behandling" missed "beslut ... fattas automatiserat". They were replaced by the stem "automatiser", which covers automatiserad, automatiserat, automatiserade and automatiseras.</li>
-      <li>Negation: "inte automatiserat" or "no profiling" is no longer flagged. A negated safeguard is still flagged, because "there is no appeal" is exactly what a reviewer must see. A hedge keeps the flag: "inte alltid automatiserat", "not fully automated" and "no longer fully automated" describe automation that still happens. "No." or "no" before a number is read as an abbreviation.</li>
-      <li>Missing core terms: "oversight" (human oversight), "misuse" and "missbruk" (misuse), and the notification words already used by the transparency absence check ("underrätt", "notif").</li>
+      <li><strong>Misuse is mostly missed.</strong> On test5 the model found 2 of 15 misuse labels. Most of the missed ones are about purpose: personal data or a mandate being extended to new uses, in the ordinary wording of register laws and directives.</li>
+      <li><strong>Transparency flags are wrong more often than right.</strong> Precision is 38%. Swedish words with two senses cause much of it: "underrättelse" is a notice to a party and also intelligence, and "sekretess" turns up wherever agencies exchange data.</li>
+      <li><strong>Security and human oversight</strong> have precision 43% and 49%: about half of those flags are false alarms.</li>
+      <li><strong>It does not read.</strong> A single annotator matches another annotator with an F1 of 82% to 89%. The model reaches 67% against their majority. What separates them is reading: the model sees which words are present and cannot tell a law that guarantees an appeal from a decision that removes one.</li>
+      <li><strong>Text unlike the training documents.</strong> The training passages are paragraphs of Swedish and English official prose. On court rulings and ombudsman decisions (test3, test4) recall is lower, and headings, lists and other languages are outside what was measured.</li>
+      <li><strong>The labels are an AI's reading of a written guide.</strong> People who do this work, and people affected by the decisions, may draw the line between a mention and a concern somewhere else.</li>
     </ul>
-    <h2>Limits, plainly</h2>
-    <ul>
-      <li>The gold set is small and was labelled by one annotator, an AI agent, so there is no agreement measure between people. The labels have not been checked by a lawyer.</li>
-      <li>The fixes were made after looking at the same passages, so the "after" numbers are optimistic. The held-out test above gives the fairer figure.</li>
-      <li>Some categories have only one to three labels: their percentages can swing on a single passage.</li>
-      <li>Known misses: accountability phrased as "who took the decision", and "natural persons" for human review. Known false alarms: "AI system" in every AI Act sentence, "monitor" used about operating a system, "rikets säkerhet" (national security) and "border control".</li>
-      <li>The negation rule can wrongly hide a real risk: a negator one word before a risk term hides it, so a sentence such as "inte automatiserat i första hand" or a double negation ("not without automated steps") can drop a flag that a reader would want. Hedges such as "alltid", "helt", "fully" and "longer" are handled; other limiting words may not be.</li>
-      <li>A high score would still not make a flag a finding. Every flag is a prompt for a person to read the passage.</li>
-    </ul>
-    <p>Reproduce: <code>npm run eval</code>. The gold set with a reason for every label is in <code>prototype/eval/gold.json</code>.</p>
+    <p>The per-category line shown above each group of flags in the tool ("In cross-validation, N of M flags of this kind matched the annotators") comes from the cross-validation on the training documents and changes with the sensitivity level.</p>
+
+    <h2>Sources of test5</h2>
+    <p>Number of passages in brackets. Swedish official documents are reused under 9 § upphovsrättslagen, GOV.UK content under the Open Government Licence v3.0, and EU documents under Commission Decision 2011/833/EU. The training documents are listed in <code>research/sources.json</code>, and the sources of the older sets in their JSON files in <code>prototype/eval/</code>.</p>
+    <h3>Riksdag open data</h3>
+    <ul><li><a href="https://data.riksdagen.se/dokument/HBB421.html">En modern lagstiftning för Kriminal­vårdens person­uppgifts­behandling</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HDB3101.html">Anpassningar till AI-förordningen </a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HD03192.html">Överlämnande av uppgifter mellan skolor i brottsförebyggande syfte</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/H6B435.html">Polisens tillgång till uppgifter från signalspaning </a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HBB413.html">En registerlag för Inspektionen för socialförsäkringen</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HBB415.html">Fler verktyg i socialtjänsternas arbete för att förebygga brott och stärka skyddet för barn</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HD0392.html">Ett ställföreträdarskap att lita på</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HEB512.html">Fastställande av SGI – process, organisation och styrning</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/H7B528.html">Föråldrade it-system – hinder för en effektiv digitalisering</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HEB510.html">Kronofogdens indrivning av skulder</a> (18)</li></ul>
+    <h3>EU Publications Office</h3>
+    <ul><li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016L0680">CELEX 32016L0680</a> (30)</li><li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065">CELEX 32022R2065</a> (30)</li></ul>
+    <h3>GOV.UK</h3>
+    <ul><li><a href="https://www.gov.uk/government/publications/data-ethics-framework/data-and-ai-ethics-framework">Data and AI Ethics Framework</a> (30)</li><li><a href="https://www.gov.uk/government/publications/cdei-publishes-review-into-bias-in-algorithmic-decision-making/main-report-cdei-review-into-bias-in-algorithmic-decision-making">Review into bias in algorithmic decision-making</a> (30)</li></ul>
+    <h3>GOV.UK, algorithmic transparency records</h3>
+    <ul><li><a href="https://www.gov.uk/algorithmic-transparency-records/care-quality-commission-fees-calculator-application">Care Quality Commission: Fees Calculator Application</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/cabinet-office-civil-service-verbal-and-numerical-tests">Cabinet Office: Civil Service Verbal and Numerical Tests</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/mining-remediation-authority-experian-commercial-delphi-score">Mining Remediation Authority: Experian Commercial Delphi Score</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/moj-polyai-slash-luna">MoJ: PolyAI / Luna</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/nice-cochrane-randomised-controlled-trials-rct-classifier">NICE: Cochrane Randomised Controlled Trials (RCT) Classifier</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/money-and-pensions-service-pension-calculator">Money and Pensions Service: Pension Calculator</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/disclosure-and-barring-service-barring-referral-ai-summary-tool">Disclosure and Barring Service Barring Referral AI Summary Tool</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/mhclg-safer-greener-buildings-building-image-recognition-tool">MHCLG: Safer Greener Buildings Building Image Recognition Tool</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/recruit-an-apprentice-ai-vacancy-quality-assurance-api">DfE: Recruit an Apprentice AI Vacancy Quality Assurance API</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/dsit-gov-dot-uk-site-search">DSIT: GOV.UK site search</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/dvla-drivers-medical-casework-system">DVLA: Drivers Medical Casework System</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/network-rail-digital-assistant">Network Rail: Digital Assistant</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/moj-check-in-with-your-probation-officer-e-supervision">MoJ: Check-In with your probation officer (E-Supervision) </a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/met-office-weather-and-climate-forecasting">Met Office: Weather and climate forecasting</a> (10)</li></ul>
+
+    <h2>Reproduce</h2>
+    <p><code>npm run eval</code> scores test5 with the model. Add a set name (<code>test3</code>, <code>test4</code>, <code>gold</code>, <code>heldout</code>, <code>test2</code>), <code>--level strict</code> or <code>--keywords</code>, and <code>--errors</code> for every false alarm and miss. <code>npm run agreement -- test5</code> recomputes the agreement, <code>npm run diagnose</code> the keyword error analysis, and <code>npm run train</code> the cross-validation and the model file. This page is built from the same data by <code>npm run eval:page</code>.</p>
   </section>
 
   <section id="sv" lang="sv">
+    <p class="eval-nav"><a href="index.html">Tillbaka till verktyget</a> <a class="ctl-btn ctl-lang" href="#en" aria-label="Byt till engelska, EN" title="Byt till engelska"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="ctl-code" lang="en">EN</span></a></p>
     <h2>Hur bra fungerar det?</h2>
-    <p>Verktyget flaggar stycken med synliga ordmönster. För att se hur ofta flaggorna stämmer lästes alla stycken i de tre inbyggda exemplen (förvaltningslagen 28 till 33 §§, AI-förordningen artikel 14 och 86 samt det påhittade hemtjänstbeslutet, 54 stycken totalt) och märktes för hand: vilka av de åtta kategorierna en granskare verkligen skulle vilja fråga om. Sedan kördes motorn på samma stycken.</p>
-    <p><strong>Precision</strong>: hur många av verktygets flaggor som var riktiga. <strong>Täckning</strong> (recall): hur många av de ställen som förtjänade en flagga som verktyget hittade.</p>
-    <table>
-      <caption>Före och efter rättningarna från felanalysen (51 förväntade etiketter)</caption>
-      <thead><tr><th>Kategori</th><th>Etiketter</th><th>Precision före</th><th>Täckning före</th><th>Precision efter</th><th>Täckning efter</th></tr></thead>
-      <tbody><tr><th scope=row>Transparens</th><td>13</td><td>55%</td><td>46%</td><td>71%</td><td>92%</td></tr><tr><th scope=row>Ansvar</th><td>9</td><td>100%</td><td>22%</td><td>100%</td><td>22%</td></tr><tr><th scope=row>Diskriminering</th><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th scope=row>Integritet</th><td>3</td><td>50%</td><td>33%</td><td>50%</td><td>33%</td></tr><tr><th scope=row>Möjlighet att överklaga</th><td>9</td><td>100%</td><td>89%</td><td>100%</td><td>89%</td></tr><tr><th scope=row>Mänsklig kontroll</th><td>10</td><td>100%</td><td>30%</td><td>100%</td><td>70%</td></tr><tr><th scope=row>Säkerhet</th><td>1</td><td>50%</td><td>100%</td><td>50%</td><td>100%</td></tr><tr><th scope=row>Missbruk</th><td>2</td><td>50%</td><td>50%</td><td>67%</td><td>100%</td></tr></tbody>
-      <tfoot><tr><th scope=row>Alla</th><td>51</td><td>76%</td><td>51%</td><td>82%</td><td>73%</td></tr></tfoot>
-    </table>
+    <p>Verktyget markerar stycken som en granskare bör läsa först. För att se hur ofta en markering stämmer körs verktyget på stycken där bedömare redan har angett vilka av de åtta kategorierna som gäller, och sedan jämförs de två. <strong>Precision</strong> är andelen av verktygets flaggor som bedömarna håller med om. <strong>Täckning</strong> är andelen av bedömarnas etiketter som verktyget hittade. En flagga räknas en gång per stycke och kategori.</p>
+    <p><strong>Alla etiketter på den här sidan är satta av AI-bedömare</strong> (Claude Sonnet) som arbetat efter <a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/annotation-guide.md">märkningsguiden</a>. Ingen jurist, handläggare eller annan människa har kontrollerat dem än. Siffrorna visar alltså hur väl verktyget stämmer med de bedömarna. Ett blint kodark för en mänsklig kontroll finns förberett i repot (<code>labelling/</code>) och är inte ifyllt.</p>
 
-    <h3>Testmängd som motorn aldrig har sett</h3>
-    <p>Siffrorna ovan är optimistiska eftersom rättningarna gjordes på samma stycken. För en ärlig siffra togs 30 stycken ur sju verkliga svenska och europeiska dokument om automatiserat beslutsfattande som motorn aldrig har justerats mot. Styckena valdes genom läsning, efter innehåll, inte genom att köra motorn. De märktes blint: annoteraren läste bara kategoriernas beskrivningar och granskningsfrågor, och etiketterna checkades in i git innan motorn kördes på dem. Motorn ändrades inte före den första mätningen. <strong>Kolumnerna för testmängden var då den ärliga uppskattningen</strong>; precisionsrundan nedan använde dem sedan för utveckling.</p>
-    <table>
-      <caption>Justeringsmängd (54 stycken, exemplen) bredvid testmängd (30 stycken, nya dokument)</caption>
-      <thead><tr><th>Kategori</th><th>Justering precision</th><th>Justering täckning</th><th>Justering F1</th><th>Etiketter</th><th>Test precision</th><th>Test täckning</th><th>Test F1</th><th>Etiketter</th></tr></thead>
-      <tbody><tr><th scope=row>Transparens</th><td>71%</td><td>92%</td><td>80%</td><td>13</td><td>48%</td><td>86%</td><td>62%</td><td>14</td></tr><tr><th scope=row>Ansvar</th><td>100%</td><td>22%</td><td>36%</td><td>9</td><td>80%</td><td>50%</td><td>62%</td><td>8</td></tr><tr><th scope=row>Diskriminering</th><td>100%</td><td>100%</td><td>100%</td><td>4</td><td>27%</td><td>60%</td><td>37%</td><td>5</td></tr><tr><th scope=row>Integritet</th><td>50%</td><td>33%</td><td>40%</td><td>3</td><td>54%</td><td>88%</td><td>67%</td><td>8</td></tr><tr><th scope=row>Möjlighet att överklaga</th><td>100%</td><td>89%</td><td>94%</td><td>9</td><td>60%</td><td>50%</td><td>55%</td><td>6</td></tr><tr><th scope=row>Mänsklig kontroll</th><td>100%</td><td>70%</td><td>82%</td><td>10</td><td>67%</td><td>77%</td><td>71%</td><td>13</td></tr><tr><th scope=row>Säkerhet</th><td>50%</td><td>100%</td><td>67%</td><td>1</td><td>33%</td><td>100%</td><td>50%</td><td>1</td></tr><tr><th scope=row>Missbruk</th><td>67%</td><td>100%</td><td>80%</td><td>2</td><td>6%</td><td>50%</td><td>11%</td><td>2</td></tr></tbody>
-      <tfoot><tr><th scope=row>Alla</th><td>82%</td><td>73%</td><td>77%</td><td>51</td><td>44%</td><td>72%</td><td>55%</td><td>57</td></tr></tfoot>
-    </table>
-    <p>Täckningen håller (73 % till 72 %), men precisionen faller från 82 % till 44 %: på ny text är mer än hälften av flaggorna falsklarm. De vanligaste orsakerna, som precisionsrundan nedan tog itu med: "kontroll" och "control" (även "controller") flaggas som missbruk; "profilering" och "profiling" flaggas alltid som diskriminering; "automatiser" och "AI-system" flaggas som transparens eller mänsklig kontroll vid varje omnämnande; "GDPR" och "personuppgift" flaggas som integritet där lagen bara nämns. Missar: ansvar uttryckt som "personuppgiftsansvarig" eller "controller", motivering uttryckt som "provide reasons", och "bias".</p>
-    <p>En enda annoterare, en AI-agent, märkte båda mängderna. Domen i SCHUFA-målet (C-634/21) hoppades över eftersom EUR-Lex bara lämnade ut målets rubrik till skript. Källor (antal stycken inom parentes), återanvända enligt 9 § upphovsrättslagen respektive kommissionens beslut 2011/833/EU:</p>
-    <ul><li><a href="https://www.jo.se/besluten/ett-fel-i-forsakringskassans-automatiserade-behandling-av-ett-arende-om-sjukpenninggrundande-inkomst-fick-till-foljd-att-den-forsakrade-aterkallade-ett-overklagande-varigenom-hon-fororsakades-en-ratt/">JO, dnr 4778-2006 (2008-01-21): Ett fel i Försäkringskassans automatiserade behandling ...</a> (2)</li><li><a href="https://www.jo.se/besluten/en-undersokning-av-hur-11-och-12-%c2%a7%c2%a7-forvaltningslagen-tillampas-hos-nagra-olika-myndigheter/">JO, dnr 3232-2023 (2023-06-19): En undersökning av hur 11 och 12 §§ förvaltningslagen tillämpas</a> (3)</li><li><a href="https://www.jo.se/app/uploads/2024/05/remissyttrande-r-32-2024.pdf">JO, dnr R 32-2024 (2024-05-02): Yttrande över Skatteverkets promemoria om uppgift om beslutsfattare</a> (1)</li><li><a href="https://www.riksrevisionen.se/download/18.2008b69c18bd0f6ed3f2a460/1605694925646/RiR%202020_22%20Anpassad.pdf">Riksrevisionen, RiR 2020:22: Automatiserat beslutsfattande i statsförvaltningen</a> (7)</li><li><a href="https://www.imy.se/globalassets/dokument/rapporter/gdpr-vid-anvandning-av-generativ-ai_imy-2024-9162.pdf">IMY, IMY-2024-9162: GDPR vid användning av generativ AI</a> (4)</li><li><a href="https://ec.europa.eu/newsroom/article29/redirection/document/49826">Article 29 Working Party, WP251rev.01: Guidelines on automated individual decision-making and profiling</a> (11)</li><li><a href="https://www.ombudsman.europa.eu/en/doc/closing-note/en/196934">European Ombudsman, SI/4/2024/MIK (2024-12-05): Closing note on how the Commission decides on and uses AI</a> (2)</li></ul>
-    <p>Återskapa: <code>npm run eval -- heldout</code>.</p>
-    <h3>Precisionsrunda: färre falsklarm</h3>
-    <p>Fellistan ovan användes sedan för att minska falsklarmen. Både justeringsmängden och testmängden användes för att ta fram ändringen, så <strong>testmängden är nu utvecklingsdata och inget oberoende test</strong>, och siffrorna nedan är optimistiska. En ny, fryst testmängd med nya dokument har märkts och poängsätts en gång, efter den här ändringen.</p>
-    <p>Huvudändringen är en kontextspärr: ord som bara nämner ett ämne flaggar ett stycke först när ett ord som pekar på själva risken står i samma stycke. "profilering" kräver ett ord om grupper, diskrimineringsgrunder eller utfall; "automatiser" kräver ett ord om beslut eller förklaring för transparens och ett ord om granskning eller en person för mänsklig kontroll; "underrätt" kräver ett ord om beslut, skäl eller överklagande; "GDPR" kräver ett ord om personuppgifter; "säkerhet" och "tredjeland" kräver ett ord om system eller åtkomst. "control" och "kontroll" togs bort ur missbruk, och allmänna uttryck för missade etiketter lades till (personuppgiftsansvarig, provide reasons, rationale, bias, diskriminer, human intervention).</p>
-    <table>
-      <caption>Efter precisionsrundan: justeringsmängd och testmängd, båda nu utvecklingsdata</caption><thead><tr><th>Kategori</th><th>Justering precision</th><th>Justering täckning</th><th>Justering F1</th><th>Etiketter</th><th>Test precision</th><th>Test täckning</th><th>Test F1</th><th>Etiketter</th></tr></thead>
-      <tbody><tr><th scope=row>Transparens</th><td>69%</td><td>85%</td><td>76%</td><td>13</td><td>57%</td><td>86%</td><td>69%</td><td>14</td></tr><tr><th scope=row>Ansvar</th><td>100%</td><td>22%</td><td>36%</td><td>9</td><td>83%</td><td>63%</td><td>71%</td><td>8</td></tr><tr><th scope=row>Diskriminering</th><td>80%</td><td>100%</td><td>89%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>5</td></tr><tr><th scope=row>Integritet</th><td>50%</td><td>33%</td><td>40%</td><td>3</td><td>58%</td><td>88%</td><td>70%</td><td>8</td></tr><tr><th scope=row>Möjlighet att överklaga</th><td>100%</td><td>89%</td><td>94%</td><td>9</td><td>71%</td><td>83%</td><td>77%</td><td>6</td></tr><tr><th scope=row>Mänsklig kontroll</th><td>100%</td><td>70%</td><td>82%</td><td>10</td><td>71%</td><td>92%</td><td>80%</td><td>13</td></tr><tr><th scope=row>Säkerhet</th><td>100%</td><td>100%</td><td>100%</td><td>1</td><td>33%</td><td>100%</td><td>50%</td><td>1</td></tr><tr><th scope=row>Missbruk</th><td>100%</td><td>100%</td><td>100%</td><td>2</td><td>0%</td><td>0%</td><td>0%</td><td>2</td></tr></tbody>
-      <tfoot><tr><th scope=row>Alla</th><td>84%</td><td>71%</td><td>77%</td><td>51</td><td>65%</td><td>82%</td><td>73%</td><td>57</td></tr></tfoot>
-    </table>
-    <p>Testmängdens precision steg från 44 % till 65 % och täckningen från 72 % till 82 %; justeringsmängdens precision steg från 82 % till 84 % medan täckningen sjönk från 73 % till 71 %.</p>
-    <h3>Den frysta testmängden: den ärliga siffran</h3>
-    <p>En tredje mängd, 26 stycken ur sex andra dokument (IMY:s tillsynsbeslut om Försäkringskassans maskininlärningsbaserade riskprofil, en rapport från Försäkringskassan, Statskontoret, SOU 2018:25, Diskrimineringsombudsmannen och brittiska Centre for Data Ethics and Innovation), märktes blint på en separat gren medan precisionsrundan gjordes, och poängsattes en gång efteråt, med motorn före och efter ändringen. Ingenting justerades mot den.</p>
-    <table>
-      <caption>Fryst testmängd (26 stycken, 43 etiketter), poängsatt en gång</caption>
-      <thead><tr><th>Motor</th><th>Precision</th><th>Täckning</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>Före precisionsrundan</th><td>36 %</td><td>63 %</td><td>46 %</td></tr>
-      <tr><th scope=row>Efter precisionsrundan</th><td>42 %</td><td>72 %</td><td>53 %</td></tr></tbody>
-    </table>
-    <p>Ändringen hjälper på okända dokument, men mycket mindre än utvecklingssiffrorna antydde: 42 % precision, inte 65 %. Det är den siffran som gäller. Mer än hälften av flaggorna på nya dokument är fortfarande falsklarm, oftast flaggor för transparens och mänsklig tillsyn som utlöses av att AI, maskininlärning eller automatisering bara nämns. Justerings- och testetiketterna är oense om huruvida ett sådant omnämnande i sig är en transparensfråga, så nästa steg är en skriven annoteringsguide, inte fler mönster.</p>
-    <h3>Definitioner: annoteringsguiden</h3>
-    <p><a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/annotation-guide.md">Annoteringsguiden</a> (på engelska, med svensk sammanfattning) definierar varje kategori, vad som räknas och inte, med påhittade gränsfall. Huvudregeln: ett stycke som bara nämner automatisering, en algoritm, en modell eller AI är inte i sig en fråga om transparens eller mänsklig kontroll. Verktyget visar då en neutral markering, "Nämner automatisering", som inte är en riskflagga och inte räknas i förloppet, sammanfattningen eller utvärderingen.</p>
-    <p>Justerings- och den tidigare testmängden lästes om mot guiden utan att motorn kördes, och sparades innan någon utvärdering. Fyra justeringsetiketter togs bort (<a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/relabel-log.md">ändringslogg</a>); ingen etikett i den tidigare testmängden ändrades. Den frysta testmängden behåller sina ursprungliga etiketter, gjorda innan guiden fanns.</p>
-    <table>
-      <caption>Efter annoteringsguiden (precision / täckning)</caption>
-      <thead><tr><th>Mängd</th><th>Etiketter</th><th>Tidigare motor, tidigare etiketter</th><th>Tidigare motor, guidens etiketter</th><th>Ny motor, guidens etiketter</th></tr></thead>
-      <tbody><tr><th scope=row>Justering</th><td>47 (var 51)</td><td>84 % / 71 %</td><td>74 % / 68 %</td><td>89 % / 66 %</td></tr>
-      <tr><th scope=row>Tidigare testmängd (utveckling)</th><td>57</td><td>65 % / 82 %</td><td>65 % / 82 %</td><td>69 % / 82 %</td></tr>
-      <tr><th scope=row>Fryst testmängd (etiketter från före guiden)</th><td>43</td><td>42 % / 72 %</td><td>42 % / 72 %</td><td>48 % / 70 %</td></tr></tbody>
-    </table>
-    <p>På den frysta testmängden steg precisionen från 42 % till 48 % (tio färre falsklarm) och täckningen sjönk från 72 % till 70 % (en transparensetikett förlorades). Glappet mellan utvecklingsmängderna och den frysta mängden är i sig ett resultat: delvis för att de frysta etiketterna gjordes före guiden, delvis för att mönstren fortfarande slår på ord som inte bär själva frågan. Den frysta mängden har nu setts två gånger, så nästa ärliga siffra kräver en ny blind testmängd märkt enligt guiden.</p>
-    <h3>Tre annoterare och en ny testmängd: den aktuella ärliga siffran</h3>
-    <p>Alla tidigare mängder märktes av en enda annoterare. För att pröva om guiden ger samma etiketter i andra händer märkte tre annoterare 56 stycken oberoende av varandra: en ny testmängd med 30 stycken ur nio nya dokument (två svenska domar om automatiserade beslut, Arbetsförmedlingens egen beskrivning av sin profileringsmodell och dess sida om den, en granskning från ISF av automatisering i socialförsäkringen, ett beslut från IMY om en kommunal skolplattform och tre brittiska rapporter om betygsalgoritmen 2020 och AI i offentlig verksamhet) och de 26 styckena i den tidigare frysta mängden. De arbetade bara utifrån guiden, kategoriernas definitioner och texterna, var och en i sin egen slumpade ordning, utan motorn, de gamla etiketterna eller varandras arbete. En etikett gäller när två av tre sätter den. Råfilerna finns i <code>prototype/eval/annotations/</code>; <code>npm run agreement</code> räknar om överensstämmelsen.</p>
-    <table>
-      <caption>Överensstämmelse mellan tre annoterare (56 stycken): Fleiss kappa</caption>
-      <thead><tr><th>Kategori</th><th>Kappa</th><th>Alla tre eniga</th></tr></thead>
-      <tbody><tr><th scope=row>Transparens</th><td>0,97</td><td>98 %</td></tr><tr><th scope=row>Ansvar</th><td>0,73</td><td>95 %</td></tr><tr><th scope=row>Diskriminering</th><td>0,95</td><td>96 %</td></tr><tr><th scope=row>Integritet</th><td>0,88</td><td>93 %</td></tr><tr><th scope=row>Möjlighet att överklaga</th><td>1,00</td><td>100 %</td></tr><tr><th scope=row>Mänsklig kontroll</th><td>0,89</td><td>95 %</td></tr><tr><th scope=row>Säkerhet</th><td>1,00</td><td>100 %</td></tr><tr><th scope=row>Missbruk</th><td>0,90</td><td>98 %</td></tr></tbody>
-      <tfoot><tr><th scope=row>Alla, sammantaget</th><td>0,93</td><td></td></tr></tfoot>
-    </table>
-    <p>Läs siffran med försiktighet. Alla tre annoterare är samma AI-modell med olika instruktioner och delar därför blinda fläckar; tre människor skulle nästan säkert vara mindre eniga. Det som syns är att guiden är tillräckligt precis för att ge samma svar vid omläsning, och att ansvar är den minst avgjorda kategorin. På den tidigare frysta mängden skilde sig majoriteten från den ensamma annoteraren i 16 av 208 bedömningar, främst fler diskrimineringsetiketter och färre ansvarsetiketter.</p>
-    <table>
-      <caption>Motorn mätt mot majoritetsetiketterna (en gång)</caption>
-      <thead><tr><th>Mängd</th><th>Stycken</th><th>Etiketter</th><th>Precision</th><th>Täckning</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>Ny testmängd, nio dokument</th><td>30</td><td>40</td><td>48 %</td><td>63 %</td><td>54 %</td></tr>
-      <tr><th scope=row>Tidigare fryst mängd, ommärkt</th><td>26</td><td>45</td><td>53 %</td><td>73 %</td><td>62 %</td></tr></tbody>
-    </table>
-    <p>Den nya testmängden är nu siffran som gäller: ungefär hälften av flaggorna på okända dokument pekar på en verklig fråga, och ungefär två av tre verkliga frågor flaggas. Svagast är mänsklig kontroll (precision 25 %, täckning 33 %) och ansvar (precision 22 %): de två domarna och ISF:s granskning talar om automatiserad prövning och ansvar på sätt som mönstren läser fel. Det är uppgifter för nästa runda, som då behöver ännu en okänd mängd.</p>
-    <h3>En andra ny testmängd</h3>
-    <p>För att pröva att en testmängd inte var en slump byggdes en till på samma sätt: 30 stycken ur åtta nya dokument (JO:s granskning av Domstolsverkets DiBa och av Migrationsverkets hantering av dröjsmålstalan, två beslut från irländska Data Protection Commission om kommunal övervakning, norska Datatilsynet om AI och integritet, DIGG och Lantmäteriet om automatisering, brittiska Public Accounts Committee om AI i staten och Europeiska datatillsynsmannen om förklarbar AI), märkta av tre nya oberoende annoterare. Överensstämmelsen var lägre, 0,84 sammantaget, och lägst för transparens (0,69): texter om förklarbarhet ligger precis på guidens gräns mellan att nämna automatisering och att väcka en fråga.</p>
-    <table>
-      <caption>Motorn på två nya testmängder, var och en mätt en gång</caption>
-      <thead><tr><th>Mängd</th><th>Dokument</th><th>Etiketter</th><th>Precision</th><th>Täckning</th><th>F1</th></tr></thead>
-      <tbody><tr><th scope=row>test3</th><td>9</td><td>40</td><td>48 %</td><td>63 %</td><td>54 %</td></tr>
-      <tr><th scope=row>test4</th><td>8</td><td>47</td><td>45 %</td><td>57 %</td><td>50 %</td></tr></tbody>
-    </table>
-    <p>De två mängderna stämmer överens. På dokument som verktyget inte har sett pekar ungefär hälften av flaggorna på en verklig fråga, och det hittar ungefär tre av fem frågor som en granskare skulle vilja se flaggade. För ett rådgivande verktyg där en människa går igenom varje flagga är det användbart som en första genomgång, men inte tillräckligt för att lita på ensamt. En liten inlärd modell prövades bredvid reglerna och var tydligt sämre på så lite data (<a href="https://github.com/abdimannor/public-decision-risk-lens/blob/main/docs/model-experiment.md">experimentet</a>).</p>
+    <h3>Den aktuella mätningen</h3>
+    <p>124 offentliga dokument hämtades från riksdagen, GOV.UK och EU:s publikationsbyrå: utredningar, propositioner, utskottsbetänkanden, granskningsrapporter, EU-förordningar, brittisk vägledning och brittiska myndigheters redovisningar av algoritmiska verktyg. Innan något av dem lästes lades en fjärdedel av dokumentfamiljerna undan som testdokument, med ett fast slumpfrö. En familj är dokument som delar text, till exempel en utredning och propositionen som bygger på den. Testmängden <code>test5</code> består av 440 stycken ur de 28 undanlagda dokumenten. Ingen valde styckena: 298 drogs slumpmässigt, vilket motsvarar vad en granskare möter när ett helt dokument läses in, och 142 drogs bland stycken som innehåller ett brett ämnesord. Tre bedömare märkte varje stycke i olika ordning, och en etikett räknas när två av tre gav den. De gav 286 etiketter.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test5: 440 stycken ur 28 dokument, 286 etiketter</caption>
+      <thead><tr><th>Verktyg</th><th>Flaggor</th><th>Rätt</th><th>Falsklarm</th><th>Missade</th><th>Precision</th><th>Täckning</th></tr></thead>
+      <tbody><tr><th scope=row>Enbart nyckelordsreglerna (verktyget före december 2026)</th><td>284</td><td>151</td><td>133</td><td>135</td><td>53 %</td><td>53 %</td></tr>
+      <tr><th scope=row>Modellen, snäv nivå</th><td>200</td><td>161</td><td>39</td><td>125</td><td>81 %</td><td>56 %</td></tr>
+      <tr><th scope=row>Modellen, avvägd nivå (förvald)</th><td>319</td><td>204</td><td>115</td><td>82</td><td>64 %</td><td>71 %</td></tr>
+      <tr><th scope=row>Modellen, bred nivå</th><td>487</td><td>225</td><td>262</td><td>61</td><td>46 %</td><td>79 %</td></tr></tbody>
+    </table></div>
+    <p>På den förvalda nivån är 64 % av flaggorna rätt och 71 % av de märkta problemen hittas. Nyckelordsreglerna når 53 % och 53 % på samma stycken. Testmängden kommer från 28 dokument, och stycken ur samma dokument liknar varandra, så siffrorna skulle flytta sig med ett annat urval av dokument: när hela dokument dras om hamnar precisionen mellan 54 och 72 % och täckningen mellan 62 och 78 % i 95 % av dragningarna.</p>
+    <p>På enbart de slumpmässigt dragna styckena har modellen precision 64 % och täckning 67 % (179 etiketter). På styckena med ämnesord är siffrorna 64 % och 79 % (107 etiketter).</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test5 per kategori, modellen på avvägd nivå, med nyckelordsreglerna som jämförelse</caption>
+      <thead><tr><th>Kategori</th><th>Etiketter</th><th>Rätt</th><th>Falsklarm</th><th>Missade</th><th>Precision</th><th>Täckning</th><th>Nyckelord, precision</th><th>Nyckelord, täckning</th></tr></thead>
+      <tbody><tr><th scope=row>Transparens</th><td>31</td><td>20</td><td>33</td><td>11</td><td>38 %</td><td>65 %</td><td>30 %</td><td>42 %</td></tr>
+      <tr><th scope=row>Ansvarsskyldighet</th><td>31</td><td>20</td><td>14</td><td>11</td><td>59 %</td><td>65 %</td><td>41 %</td><td>39 %</td></tr>
+      <tr><th scope=row>Diskriminering</th><td>35</td><td>23</td><td>8</td><td>12</td><td>74 %</td><td>66 %</td><td>62 %</td><td>69 %</td></tr>
+      <tr><th scope=row>Integritet</th><td>119</td><td>99</td><td>16</td><td>20</td><td>86 %</td><td>83 %</td><td>82 %</td><td>58 %</td></tr>
+      <tr><th scope=row>Möjlighet att ifrågasätta</th><td>15</td><td>9</td><td>3</td><td>6</td><td>75 %</td><td>60 %</td><td>39 %</td><td>60 %</td></tr>
+      <tr><th scope=row>Mänsklig kontroll</th><td>21</td><td>19</td><td>20</td><td>2</td><td>49 %</td><td>90 %</td><td>38 %</td><td>57 %</td></tr>
+      <tr><th scope=row>Säkerhet</th><td>19</td><td>12</td><td>16</td><td>7</td><td>43 %</td><td>63 %</td><td>40 %</td><td>53 %</td></tr>
+      <tr><th scope=row>Missbruk</th><td>15</td><td>2</td><td>5</td><td>13</td><td>29 %</td><td>13 %</td><td>22 %</td><td>13 %</td></tr></tbody>
+      <tfoot><tr><th scope=row>Alla</th><td>286</td><td>204</td><td>115</td><td>82</td><td>64 %</td><td>71 %</td><td>53 %</td><td>53 %</td></tr></tfoot>
+    </table></div>
+    <h4>Två saker att känna till om siffran</h4>
+    <p><strong>Mängden har mätts två gånger.</strong> Modellen tränades och checkades in, och sedan mättes test5 för första gången: 204 rätt, 113 falsklarm, 82 missade. Därefter gjordes en ändring. På de äldre utvecklingsmängderna lade modellen för stor vikt vid rubriker och enradiga stycken, så ett golv lades in som hindrar att ett mycket kort stycke vägs som ett helt stycke löptext. Golvet valdes på de äldre mängderna, inte på test5. Med golvet ger test5 204 rätt, 115 falsklarm och 82 missade, och det är raden i tabellen.</p>
+    <p><strong>Fem teststycken har en nästan identisk tvilling bland träningsstyckena.</strong> Inget träningsstycke kommer från ett testdokument eller från ett dokument i samma familj, men olika dokument citerar samma lagar: en artikel i brottsdatadirektivet som upprepar dataskyddsförordningen, en definition ur AI-förordningen som återges i två utredningar. Utan de fem styckena har modellen precision 65 % och täckning 71 %.</p>
+    <h4>Hur överens bedömarna är</h4>
+    <p>De tre bedömarna hade olika instruktioner: en neutral, en som skulle avstå vid tvekan och en som skulle märka vid tvekan. De är i hög grad överens, och eftersom de bygger på samma modell är de mer överens än tre människor skulle vara.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>Överensstämmelse mellan de tre bedömarna på test5 (Fleiss kappa)</caption>
+      <thead><tr><th>Kategori</th><th>Kappa</th><th>Alla tre överens</th><th>Majoriteten säger ja</th></tr></thead>
+      <tbody><tr><th scope=row>Transparens</th><td>0,84</td><td>97 %</td><td>31</td></tr>
+      <tr><th scope=row>Ansvarsskyldighet</th><td>0,66</td><td>93 %</td><td>31</td></tr>
+      <tr><th scope=row>Diskriminering</th><td>0,80</td><td>95 %</td><td>35</td></tr>
+      <tr><th scope=row>Integritet</th><td>0,90</td><td>94 %</td><td>119</td></tr>
+      <tr><th scope=row>Möjlighet att ifrågasätta</th><td>0,75</td><td>98 %</td><td>15</td></tr>
+      <tr><th scope=row>Mänsklig kontroll</th><td>0,84</td><td>98 %</td><td>21</td></tr>
+      <tr><th scope=row>Säkerhet</th><td>0,83</td><td>98 %</td><td>19</td></tr>
+      <tr><th scope=row>Missbruk</th><td>0,91</td><td>99 %</td><td>15</td></tr></tbody>
+      <tfoot><tr><th scope=row>Alla kategorier sammanslagna</th><td>0,84</td><td></td><td></td></tr></tfoot>
+    </table></div>
 
-    <h3>Runda 4: tillsyn och ansvar (utvecklingssiffror)</h3>
-    <p>Mänsklig tillsyn flaggas nu också när ett stycke säger att ett ärende avgörs eller prövas utan en människa, eller beskriver hur långt den manuella granskningen går ("utan handläggare", "ingen manuell kontroll", "individuell prövning", "faktisk prövning", "no human", "human in the loop"). "handläggare" och "oversight" flaggas bara tillsammans med ord om granskning, kontroll eller ett mänskligt steg. Ansvarsord ("ansvar", "responsible") flaggas bara när stycket säger att ansvaret är oklart, delat, flyttat eller kopplat till ett fel, inte för varje namngivet organ; nya mönster täcker vem som fattade beslutet, reservation, "ansvarsfördelning", "oklart vem" och uppdelningen mellan leverantör och tillhandahållare (provider/deployer). Alla tre mängderna användes för utvecklingen, så siffrorna är utvecklingssiffror, inte en ärlig skattning.</p>
-    <table>
-      <caption>Runda 4 (precision / täckning), utvecklingssiffror</caption>
-      <thead><tr><th>Mängd</th><th>Etiketter</th><th>Totalt före</th><th>Totalt efter</th><th>Ansvar</th><th>Mänsklig tillsyn</th></tr></thead>
-      <tbody><tr><th scope=row>Inlärning (gold)</th><td>47</td><td>89% / 66%</td><td>87% / 87%</td><td>100% / 22% till 82% / 100%</td><td>86% / 67% till 90% / 100%</td></tr>
-      <tr><th scope=row>Testmängd (utveckling)</th><td>57</td><td>69% / 82%</td><td>70% / 86%</td><td>83% / 63% till 86% / 75%</td><td>75% / 92% till 76% / 100%</td></tr>
-      <tr><th scope=row>test2 (utveckling i denna runda)</th><td>43</td><td>48% / 70%</td><td>52% / 74%</td><td>33% / 20% till 75% / 60%</td><td>50% / 100% till 56% / 100%</td></tr></tbody>
-    </table>
-    <h3>Vad som ändrades</h3>
+    <h3>Två äldre mängder</h3>
+    <p>Före test5 fanns två mindre mängder, test3 och test4: 30 utdrag vardera, utvalda genom läsning ur 9 respektive 8 dokument (domar, JO-beslut, tillsynsbeslut, brittiska rapporter och EU-rapporter) och märkta på samma sätt. Modellens träningsdokument har inget gemensamt med dem. Fellistorna lästes när nyckelordsreglerna analyserades i december 2026, men ingen regel eller vikt ändrades på grund av dem.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>test3 och test4, handplockade utdrag på omkring 200 ord</caption>
+      <thead><tr><th>Mängd</th><th>Etiketter</th><th>Nyckelord, precision</th><th>Nyckelord, täckning</th><th>Modellen, precision</th><th>Modellen, täckning</th></tr></thead>
+      <tbody><tr><th scope=row>test3</th><td>40</td><td>48 %</td><td>65 %</td><td>62 %</td><td>65 %</td></tr>
+      <tr><th scope=row>test4</th><td>47</td><td>47 %</td><td>57 %</td><td>61 %</td><td>60 %</td></tr></tbody>
+    </table></div>
+    <p>På de här utdragen ger modellen färre falsklarm än nyckelordsreglerna och hittar ungefär lika mycket. Med 40 och 47 etiketter betyder en skillnad på några procentenheter inte mycket.</p>
+
+    <h3>Varför nyckelordsreglerna slutade bli bättre</h3>
+    <p>Fram till december 2026 var verktyget en lista med triggerord och kontextregler. Den justerades i fyra rundor. Varje runda höjde siffrorna på de mängder den justerades mot, upp till 87 % precision och 87 % täckning på utvecklingsmängden, och varje gång hamnade en ny mängd kring 45 till 50 % precision.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>Nyckelordsreglerna, runda för runda</caption>
+      <thead><tr><th>Mängd</th><th>Bedömare</th><th>Stycken</th><th>Etiketter</th><th>Precision</th><th>Täckning</th><th>Status</th></tr></thead>
+      <tbody><tr><th scope=row>Utvecklingsmängden (de tre exemplen), första felanalysen</th><td>en</td><td>54</td><td>51</td><td>82 %</td><td>73 %</td><td>utveckling</td></tr>
+      <tr><th scope=row>Undanhållen mängd (7 dokument), första mätningen</th><td>en</td><td>30</td><td>57</td><td>44 %</td><td>72 %</td><td>ny då</td></tr>
+      <tr><th scope=row>test2 (6 dokument), efter precisionsrundan</th><td>en</td><td>26</td><td>43</td><td>42 %</td><td>72 %</td><td>ny då</td></tr>
+      <tr><th scope=row>Utvecklingsmängden, efter runda 4</th><td>en</td><td>54</td><td>47</td><td>87 %</td><td>87 %</td><td>utveckling</td></tr>
+      <tr><th scope=row>test3 (9 dokument), mätt en gång</th><td>tre</td><td>30</td><td>40</td><td>48 %</td><td>63 %</td><td>ny</td></tr>
+      <tr><th scope=row>test4 (8 dokument), mätt en gång</th><td>tre</td><td>30</td><td>47</td><td>45 %</td><td>57 %</td><td>ny</td></tr></tbody>
+    </table></div>
+    <p>Felen på test3 och test4 visar varför fler regler inte hade hjälpt. Reglerna missade 34 etiketter, och i 32 av de 34 fallen innehöll stycket inget av kategorins triggerord: ett JO-beslut som kritiserar att automatiskt fattade beslut aldrig skickas till den enskildes ombud handlar om möjligheten att överklaga utan att använda ett enda ord på listan. De 58 falsklarmen var spridda över 30 olika termer, och den största (”automatiser”) stod för 10. Det fanns ingen enskild regel att rätta.</p>
+
+    <h3>Så fungerar modellen</h3>
+    <p>För varje kategori har modellen en vikt för varje ord, ordpar och ordfragment på fyra bokstäver som den sett tillräckligt ofta, och för varje nyckelordsregel. Den lägger ihop vikterna för det som förekommer i ett stycke och flaggar kategorin när summan passerar en tröskel. De tre känslighetsnivåerna är tre trösklar. Eftersom modellen är en ren summa kan verktyget visa vilka ord som förde stycket över gränsen, och den körs i webbläsaren från en enda fil med tal.</p>
+    <p>Vikterna är inlärda från 3 055 stycken ur 96 dokument, vart och ett märkt av en AI-bedömare. För att pröva modellen utan att röra testmängden delades träningsdokumenten i fem grupper, och varje grupp bedömdes av en modell som tränats på de fyra andra, så att inget stycke bedömdes av en modell som sett dess egen dokumentfamilj. Trösklarna valdes utifrån de resultaten.</p>
+    <div class="scroll" tabindex="0"><table>
+      <caption>Korsvalidering på träningsdokumenten (3 055 stycken, 1 796 etiketter)</caption>
+      <thead><tr><th>Verktyg</th><th>Precision</th><th>Täckning</th></tr></thead>
+      <tbody><tr><th scope=row>Enbart nyckelordsreglerna</th><td>45 %</td><td>48 %</td></tr>
+      <tr><th scope=row>Modellen, snäv</th><td>76 %</td><td>55 %</td></tr>
+      <tr><th scope=row>Modellen, avvägd</th><td>62 %</td><td>69 %</td></tr>
+      <tr><th scope=row>Modellen, bred</th><td>45 %</td><td>80 %</td></tr></tbody>
+    </table></div>
+    <p>Modellen blev fortfarande bättre när de märkta styckena tog slut. Tränad på 382, 764, 1 528 och 3 055 stycken nådde den ett F1-värde (sammanvägningen av precision och täckning) på 38 %, 40 %, 59 % och 65 %. Fler märkta stycken skulle troligen hjälpa.</p>
+    <p>Två andra angreppssätt prövades och finns inte i verktyget. Samma slags modell tränad på bara 140 stycken, i november 2026, var sämre än nyckelordsreglerna. En liten flerspråkig meningskodare (multilingual-e5-small, 118 MB att ladda ner i en webbläsare) nådde med samma korsvalidering F1 59 %, mot 65 % för modellen i verktyget.</p>
+
+    <h3>Var verktyget brister</h3>
     <ul>
-      <li>Böjning: "automatiserat beslut" missade "fattas automatiserat". Stammen "automatiser" täcker nu alla böjningsformer.</li>
-      <li>Negation: "inte automatiserat" flaggas inte längre. En nekad skyddsmekanism flaggas fortfarande, eftersom "kan inte överklagas" är just det en granskare behöver se. Ett förbehåll behåller flaggan: "inte alltid automatiserat", "inte helt automatiserat" och "not fully automated" beskriver automatisering som ändå sker. "No." eller "no" före en siffra läses som en förkortning.</li>
-      <li>Saknade kärnord: "oversight", "misuse", "missbruk" och underrättelseorden som redan fanns i frånvarokontrollen.</li>
+      <li><strong>Missbruk missas för det mesta.</strong> På test5 hittade modellen 2 av 15 etiketter för missbruk. De flesta som missades handlar om ändamål: personuppgifter eller ett uppdrag som utvidgas till nya användningar, med registerlagarnas och direktivens vanliga formuleringar.</li>
+      <li><strong>Flaggor för transparens är oftare fel än rätt.</strong> Precisionen är 38 %. Mycket beror på svenska ord med två betydelser: ”underrättelse” är både ett meddelande till en part och underrättelseverksamhet, och ”sekretess” dyker upp överallt där myndigheter utbyter uppgifter.</li>
+      <li><strong>Säkerhet och mänsklig kontroll</strong> har precision 43 % och 49 %: ungefär hälften av de flaggorna är falsklarm.</li>
+      <li><strong>Modellen läser inte.</strong> En enskild bedömare stämmer med en annan bedömare med F1 mellan 82 och 89 %. Modellen når 67 % mot deras majoritet. Skillnaden är läsning: modellen ser vilka ord som finns i stycket och kan inte skilja en lag som garanterar ett överklagande från ett beslut som tar bort det.</li>
+      <li><strong>Text som inte liknar träningsdokumenten.</strong> Träningsstyckena är löptext ur svenska och engelska offentliga dokument. På domar och JO-beslut (test3, test4) är täckningen lägre, och rubriker, listor och andra språk ligger utanför det som mätts.</li>
+      <li><strong>Etiketterna är en AI:s läsning av en skriven guide.</strong> De som arbetar med sådana här beslut, och de som berörs av dem, kan dra gränsen mellan ett omnämnande och ett problem på ett annat ställe.</li>
     </ul>
-    <h3>Begränsningar</h3>
-    <ul>
-      <li>Guldstandarden är liten och märktes av en enda annoterare, en AI-agent. Det finns inget mått på överensstämmelse mellan personer, och ingen jurist har granskat etiketterna.</li>
-      <li>Rättningarna gjordes efter att ha sett samma stycken, så siffrorna efter är optimistiska. Testmängden ovan ger den rättvisare siffran.</li>
-      <li>Vissa kategorier har bara en till tre etiketter, så procenten kan svänga på ett enda stycke.</li>
-      <li>Kända missar: ansvar uttryckt som "vem som har fattat beslutet", och "natural persons" för mänsklig granskning. Kända falsklarm: "AI system" i varje mening i AI-förordningen, "monitor" om att driva ett system, "rikets säkerhet" och "border control".</li>
-      <li>Negationsregeln kan felaktigt dölja en verklig risk: ett nekande ord upp till ett ord före en riskterm döljer den, så en mening som "inte automatiserat i första hand" eller en dubbel negation ("inte utan automatiska steg") kan tappa en flagga som läsaren skulle vilja se. Förbehåll som "alltid", "helt", "fully" och "longer" hanteras, men andra begränsande ord kanske inte gör det.</li>
-      <li>En flagga är aldrig ett avgörande, hur bra siffrorna än blir. Den är en uppmaning till en människa att läsa stycket.</li>
-    </ul>
+    <p>Raden som visas ovanför varje grupp av flaggor i verktyget (”I korsvalideringen stämde N av M flaggor av det här slaget med bedömarna”) kommer från korsvalideringen på träningsdokumenten och ändras med känslighetsnivån.</p>
+
+    <h3>Källor till test5</h3>
+    <p>Antal stycken inom parentes. Svenska offentliga dokument återges med stöd av 9 § upphovsrättslagen, innehåll från GOV.UK under Open Government Licence v3.0 och EU-dokument enligt kommissionens beslut 2011/833/EU. Träningsdokumenten finns förtecknade i <code>research/sources.json</code> och källorna till de äldre mängderna i deras JSON-filer i <code>prototype/eval/</code>.</p>
+    <h4>Riksdagens öppna data</h4>
+    <ul><li><a href="https://data.riksdagen.se/dokument/HBB421.html">En modern lagstiftning för Kriminal­vårdens person­uppgifts­behandling</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HDB3101.html">Anpassningar till AI-förordningen </a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HD03192.html">Överlämnande av uppgifter mellan skolor i brottsförebyggande syfte</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/H6B435.html">Polisens tillgång till uppgifter från signalspaning </a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HBB413.html">En registerlag för Inspektionen för socialförsäkringen</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HBB415.html">Fler verktyg i socialtjänsternas arbete för att förebygga brott och stärka skyddet för barn</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HD0392.html">Ett ställföreträdarskap att lita på</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HEB512.html">Fastställande av SGI – process, organisation och styrning</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/H7B528.html">Föråldrade it-system – hinder för en effektiv digitalisering</a> (18)</li><li><a href="https://data.riksdagen.se/dokument/HEB510.html">Kronofogdens indrivning av skulder</a> (18)</li></ul>
+    <h4>EU:s publikationsbyrå</h4>
+    <ul><li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016L0680">CELEX 32016L0680</a> (30)</li><li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065">CELEX 32022R2065</a> (30)</li></ul>
+    <h4>GOV.UK</h4>
+    <ul><li><a href="https://www.gov.uk/government/publications/data-ethics-framework/data-and-ai-ethics-framework">Data and AI Ethics Framework</a> (30)</li><li><a href="https://www.gov.uk/government/publications/cdei-publishes-review-into-bias-in-algorithmic-decision-making/main-report-cdei-review-into-bias-in-algorithmic-decision-making">Review into bias in algorithmic decision-making</a> (30)</li></ul>
+    <h4>GOV.UK, brittiska myndigheters redovisningar av algoritmiska verktyg</h4>
+    <ul><li><a href="https://www.gov.uk/algorithmic-transparency-records/care-quality-commission-fees-calculator-application">Care Quality Commission: Fees Calculator Application</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/cabinet-office-civil-service-verbal-and-numerical-tests">Cabinet Office: Civil Service Verbal and Numerical Tests</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/mining-remediation-authority-experian-commercial-delphi-score">Mining Remediation Authority: Experian Commercial Delphi Score</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/moj-polyai-slash-luna">MoJ: PolyAI / Luna</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/nice-cochrane-randomised-controlled-trials-rct-classifier">NICE: Cochrane Randomised Controlled Trials (RCT) Classifier</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/money-and-pensions-service-pension-calculator">Money and Pensions Service: Pension Calculator</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/disclosure-and-barring-service-barring-referral-ai-summary-tool">Disclosure and Barring Service Barring Referral AI Summary Tool</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/mhclg-safer-greener-buildings-building-image-recognition-tool">MHCLG: Safer Greener Buildings Building Image Recognition Tool</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/recruit-an-apprentice-ai-vacancy-quality-assurance-api">DfE: Recruit an Apprentice AI Vacancy Quality Assurance API</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/dsit-gov-dot-uk-site-search">DSIT: GOV.UK site search</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/dvla-drivers-medical-casework-system">DVLA: Drivers Medical Casework System</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/network-rail-digital-assistant">Network Rail: Digital Assistant</a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/moj-check-in-with-your-probation-officer-e-supervision">MoJ: Check-In with your probation officer (E-Supervision) </a> (10)</li><li><a href="https://www.gov.uk/algorithmic-transparency-records/met-office-weather-and-climate-forecasting">Met Office: Weather and climate forecasting</a> (10)</li></ul>
+
+    <h3>Göra om mätningen</h3>
+    <p><code>npm run eval</code> mäter modellen på test5. Lägg till ett mängdnamn (<code>test3</code>, <code>test4</code>, <code>gold</code>, <code>heldout</code>, <code>test2</code>), <code>--level strict</code> eller <code>--keywords</code>, och <code>--errors</code> för att se varje falsklarm och miss. <code>npm run agreement -- test5</code> räknar om överensstämmelsen, <code>npm run diagnose</code> felanalysen av nyckelorden och <code>npm run train</code> korsvalideringen och modellfilen. Den här sidan byggs ur samma data med <code>npm run eval:page</code>.</p>
   </section>
 </main>
 </body>

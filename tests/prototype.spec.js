@@ -97,7 +97,7 @@ async function makePdf(browser) {
     <p>The municipality introduces a new service for housing support applications.</p>
     <p>Applications are sorted by an algorithm supplied by a third-party supplier.</p>
     <div style="page-break-before: always"></div>
-    <p>The system uses automated profiling of applicants by age group to set priority.</p>
+    <p>Personal data about applicants, including health data, is shared with the supplier and stored for five years.</p>
   </body></html>`);
   const pdf = await p.pdf({ format: "A4" });
   await p.close();
@@ -112,7 +112,7 @@ test("PDF upload extracts text per page and keeps page numbers", async ({ page, 
   await expect(page.locator("#workspace")).toBeVisible();
   await expect(page.locator(".passages li")).toHaveCount(3);
   await expect(page.locator(".passages li").nth(2)).toHaveAttribute("data-page", "2");
-  await expect(page.locator(".passages li").nth(2)).toContainText("automated profiling");
+  await expect(page.locator(".passages li").nth(2)).toContainText("health data");
   await expect(page.locator(".flag .meta", { hasText: "page 2" }).first()).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -194,11 +194,71 @@ test("compare two versions lists appearing, disappearing and persisting flags", 
   await expect(page.locator(".cmp-group.persisted")).toContainText("algorithm");
 });
 
-test("why this flag shows rule, context, category and absence checks", async ({ page }) => {
+test("why this flag shows the sum, the threshold, the heaviest words and the absence checks", async ({ page }) => {
   await loadSample(page);
-  const why = page.locator(".flag .why").first();
+  const flag = page.locator('.flag[data-source="model"]').first();
+  await expect(flag.locator(".meta")).toContainText("heaviest words:");
+  const why = flag.locator(".why");
+  await why.locator("summary").click();
+  await expect(why.locator("dt", { hasText: "Sum and threshold" })).toBeVisible();
+  await expect(why).toContainText("not a measure of how serious anything is");
+  await expect(why.locator("dt", { hasText: "Words that weighed most" })).toBeVisible();
+  await expect(why.locator("dt", { hasText: "Listed terms found" })).toBeVisible();
+  await expect(why).toContainText("labelled");
+  await expect(why).toContainText("Related absence checks");
+});
+
+test("why a reviewer rule fired shows the term in context", async ({ page }) => {
+  await page.goto("/prototype/");
+  await page.locator("#rule-term").fill("framework agreement");
+  await page.getByRole("button", { name: "Add rule" }).click();
+  await page.getByRole("button", { name: "Load sample", exact: true }).click();
+  const why = page.locator('.flag[data-source="reviewer"] .why');
   await why.locator("summary").click();
   await expect(why.locator("dt", { hasText: "Rule" })).toBeVisible();
-  await expect(why.locator(".ctx mark")).toBeVisible();
-  await expect(why).toContainText("Related absence checks");
+  await expect(why.locator(".ctx mark")).toHaveText("framework agreement");
+});
+
+test("sensitivity changes how much is flagged, keeps decisions and is remembered", async ({ page }) => {
+  await loadSample(page);
+  const count = () => page.locator(".flag").count();
+  const balanced = await count();
+  await page.locator(".flag").first().getByLabel("Accept").check();
+  await page.locator("#level").selectOption("strict");
+  const strict = await count();
+  await page.locator("#level").selectOption("broad");
+  const broad = await count();
+  expect(strict).toBeLessThan(balanced);
+  expect(broad).toBeGreaterThan(balanced);
+  await expect(page.locator("#status")).toContainText("Reviewed 1 of");
+  await page.reload();
+  await expect(page.locator("#level")).toHaveValue("broad");
+  expect(await count()).toBe(broad);
+  await expect(page.locator("#level-hint")).toContainText("AI annotators");
+});
+
+test("each category shows how its flags did in testing, and the log says where a flag came from", async ({ page }) => {
+  await loadSample(page);
+  await expect(page.locator(".group .measured").first()).toContainText(/In cross-validation, \d+ of \d+ flags of this kind matched the annotators\./);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export JSON" }).click()]);
+  const log = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+  expect(log.flags.length).toBeGreaterThan(0);
+  for (const f of log.flags) {
+    expect(f.ruleSource).toBe("model");
+    expect(f.sensitivity).toBe("balanced");
+    expect(f.rule).toMatch(/^model\/[a-z-]+: sum -?\d+\.\d\d, flagged from -?\d+\.\d\d \(balanced\)/);
+  }
+});
+
+test("analysing a document sends nothing anywhere: every request stays on the page's own origin", async ({ page }) => {
+  const elsewhere = [];
+  page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1:") && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) elsewhere.push(r.url()); });
+  const posts = [];
+  page.on("request", (r) => { if (r.method() !== "GET") posts.push(r.url()); });
+  await loadSample(page);
+  await page.locator("#doc").fill("Kommunen samkör personuppgifter om hälsa med Försäkringskassans register.\n\nBeslutet kan inte överklagas.");
+  await page.getByRole("button", { name: "Analyse text" }).click();
+  await expect(page.locator(".flag").first()).toBeVisible();
+  expect(elsewhere).toEqual([]);
+  expect(posts).toEqual([]);
 });

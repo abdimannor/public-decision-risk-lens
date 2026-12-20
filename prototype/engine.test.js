@@ -1,7 +1,10 @@
 // Run with: node --test prototype/
+// findFlags below is the keyword matcher (engine.keywordFlags): the tests in
+// this file up to "Learned detector" pin its behaviour, because the detector
+// takes the keyword hits as input. The detector's own tests are at the end.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { splitPassages, findFlags, findAbsences, analyse } = require("./engine.js");
+const { splitPassages, keywordFlags: findFlags, findAbsences, analyse } = require("./engine.js");
 
 test("splits paragraphs into numbered passages", () => {
   const p = splitPassages("First paragraph.\r\n\r\nSecond\nparagraph.\n\n\n");
@@ -55,21 +58,23 @@ test("empty input returns no passages and no flags", () => {
   assert.equal(r.flags.length, 0);
 });
 
-test("flags never contain a score or a verdict", () => {
-  const { flags } = analyse("The model uses personal data and a risk score.");
+test("flags never contain a verdict, a severity or a risk level", () => {
+  const { flags } = analyse("Personal data about health is combined with the housing register and kept for ten years.");
+  assert.ok(flags.length > 0);
   for (const f of flags) {
-    assert.deepEqual(Object.keys(f).sort(), ["category", "id", "matchedTerm", "passageIndex", "ranges", "rule", "source"]);
-    assert.equal(f.source, "taxonomy");
+    assert.deepEqual(Object.keys(f).sort(), ["category", "id", "level", "listedTerms", "matchedTerm", "passageIndex", "ranges", "rule", "source", "sum", "threshold", "words"]);
+    assert.equal(f.source, "model");
   }
-  const reviewer = analyse("A scorecard is used.", [{ term: "scorecard", category: "transparency" }]).flags;
-  for (const f of reviewer) for (const k of Object.keys(f)) assert.ok(!/score$|verdict|severity/i.test(k), k);
+  const reviewer = analyse("A scorecard is used.", [{ term: "scorecard", category: "transparency" }]).flags.filter((f) => f.source === "reviewer");
+  assert.equal(reviewer.length, 1);
+  for (const f of [...flags, ...reviewer]) for (const k of Object.keys(f)) assert.ok(!/score$|verdict|severity|risk/i.test(k), k);
 });
 
 test("analysePages keeps page numbers and runs passage numbers on", () => {
   const { analysePages } = require("./engine.js");
   const r = analysePages([
     { page: 1, text: "Intro paragraph.\n\nThe vendor runs an algorithm." },
-    { page: 2, text: "Automated profiling of applicants by age group." }
+    { page: 2, text: "Personal data about applicants, including health data, is shared with the supplier and stored for five years." }
   ]);
   assert.deepEqual(r.passages.map((p) => [p.index, p.page]), [[1, 1], [2, 1], [3, 2]]);
   const onPage2 = r.flags.filter((f) => f.passageIndex === 3);
@@ -118,7 +123,7 @@ test("engine applies reviewer-defined rules and marks them", () => {
   assert.equal(f.category, "discrimination");
   assert.equal(f.question, "Who set the threshold?");
   assert.match(f.rule, /^reviewer-added\/discrimination: "eligibility score"/);
-  assert.ok(r.flags.filter((x) => x.source !== "reviewer").every((x) => x.source === "taxonomy"));
+  assert.ok(r.flags.filter((x) => x.source !== "reviewer").every((x) => x.source === "model"));
 });
 
 test("reviewer rules are validated and de-duplicated", () => {
@@ -140,8 +145,9 @@ test("rule packs round-trip and reject malformed input", () => {
 });
 
 test("compareVersions sorts flags into appeared, disappeared and persisted", () => {
-  const a = E.analyse("The agency uses an algorithm, explained online, to rank applications.\n\nThere is no appeal.");
-  const b = E.analyse("The agency uses an algorithm, explained online, to rank all applications.\n\nData is kept with a retention period of one year.");
+  const rules = [{ term: "algorithm", category: "transparency" }, { term: "appeal", category: "contestability" }, { term: "retention", category: "privacy" }];
+  const a = E.analyse("The agency uses an algorithm, explained online, to rank applications.\n\nThere is no appeal.", rules);
+  const b = E.analyse("The agency uses an algorithm, explained online, to rank all applications.\n\nData is kept with a retention period of one year.", rules);
   const c = E.compareVersions(a, b);
   assert.ok(c.persisted.some((x) => x.b.matchedTerm === "algorithm"));
   assert.ok(c.disappeared.some((x) => x.a.matchedTerm === "appeal"));
@@ -158,8 +164,8 @@ test("compareVersions does not pair the same rule across unrelated passages", ()
 });
 
 test("explainFlag gives rule, context, category and related absence checks", () => {
-  const r = E.analyse("Short intro. The tool uses an algorithm to decide. Reasons are given.");
-  const f = r.flags.find((x) => x.matchedTerm === "algorithm");
+  const r = E.analyse("Short intro. The tool uses an algorithm to decide. Reasons are given.", [{ term: "algorithm", category: "transparency" }]);
+  const f = r.flags.find((x) => x.source === "reviewer");
   const x = E.explainFlag(f, r);
   assert.equal(x.pattern, "algorithm");
   assert.equal(x.context.match, "algorithm");
@@ -286,4 +292,97 @@ test("a body named as responsible, or responsible use, is not an accountability 
     "Vi vill använda tekniken på ett ansvarsfullt sätt.",
     "The parks board is responsible for the summer programme."
   ]) assert.ok(!catsOf(s).includes("accountability"), s);
+});
+
+// ---------------------------------------------------------------------------
+// Learned detector (detector.js with the weights in model.js)
+const D = require("./detector.js");
+const MODEL = require("./model.js");
+
+test("the model file has one weight per category for every input, and ordered thresholds", () => {
+  assert.deepEqual(MODEL.categories, D.CATEGORIES);
+  assert.equal(MODEL.bias.length, 8);
+  for (const row of Object.values(MODEL.vocab)) assert.equal(row.length, 9);
+  for (let k = 0; k < 8; k++) {
+    assert.ok(MODEL.thresholds.strict[k] >= MODEL.thresholds.balanced[k], MODEL.categories[k]);
+    assert.ok(MODEL.thresholds.balanced[k] >= MODEL.thresholds.broad[k], MODEL.categories[k]);
+    // A passage the model knows nothing about sits at the bias and is never flagged.
+    assert.ok(MODEL.bias[k] < MODEL.thresholds.broad[k], MODEL.categories[k]);
+  }
+});
+
+test("inputs: words, word pairs, four-letter fragments inside words", () => {
+  const f = D.features(D.tokenise("Beslutet överklagas"));
+  assert.deepEqual(f.get("w:beslutet"), [0]);
+  assert.deepEqual(f.get("b:beslutet överklagas"), [0]);
+  assert.ok(f.has("c:_bes") && f.has("c:tet_") && f.has("c:klag"));
+  assert.ok(![...f.keys()].some((x) => x.startsWith("c:") && x.includes(" ")), "fragments never cross words");
+});
+
+test("the sum is the bias plus what the words add, and nothing else", () => {
+  const text = "Kommunen samkör personuppgifter om hälsa med uppgifter från socialregistret.";
+  const s = D.score(text, MODEL);
+  for (let k = 0; k < 8; k++) {
+    const fromWords = s.contrib[k].reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(MODEL.bias[k] + fromWords - s.z[k]) < 1e-9);
+  }
+  assert.deepEqual(D.score(text, MODEL).z, s.z, "same text, same sums");
+});
+
+test("text the model has never seen words of is not flagged at any level", () => {
+  for (const level of E.LEVELS) {
+    assert.equal(E.analyse("Qwfp zxcv jklö.\n\nLorem ipsum dolor sit amet.\n\n12345 67890", [], level).flags.length, 0, level);
+  }
+});
+
+test("everyday passages with no concern are left alone at the balanced level", () => {
+  const r = E.analyse("Mötet hålls på tisdag klockan tio i kommunhuset.\n\nThe committee had lunch and the weather was fine.\n\nOmröstning");
+  assert.deepEqual(r.flags, []);
+});
+
+test("clear passages are flagged with the category a reviewer would expect", () => {
+  const has = (text, cat) => E.analyse(text).flags.some((f) => f.category === cat);
+  assert.ok(has("Kommunen samkör personuppgifter om hälsa från socialregistret med Försäkringskassans register och lagrar dem i tio år.", "privacy"));
+  assert.ok(has("Personal data about applicants, including health data, is shared with the supplier and stored for five years.", "privacy"));
+  assert.ok(has("Beslut om bistånd fattas automatiskt utan att någon handläggare granskar ärendet.", "human-oversight"));
+  assert.ok(has("Beslutet kan inte överklagas och den enskilde får ingen motivering.", "contestability"));
+  assert.ok(has("The model may discriminate against applicants on the basis of ethnicity, gender or disability.", "discrimination"));
+});
+
+test("a stricter level never flags something a broader level leaves out", () => {
+  require("./sample.js");
+  const text = globalThis.RiskLensSample.text;
+  const ids = (level) => new Set(E.analyse(text, [], level).flags.map((f) => f.id));
+  const strict = ids("strict"), balanced = ids("balanced"), broad = ids("broad");
+  for (const id of strict) assert.ok(balanced.has(id), id);
+  for (const id of balanced) assert.ok(broad.has(id), id);
+  assert.ok(strict.size < broad.size);
+});
+
+test("a detector flag carries its sum, its threshold and the words that weighed most", () => {
+  const text = "Beslutet kan inte överklagas och den enskilde får ingen motivering.";
+  const r = E.analyse(text);
+  const f = r.flags.find((x) => x.category === "contestability");
+  assert.equal(f.id, "p1-contestability-model");
+  assert.ok(f.sum >= f.threshold);
+  assert.ok(f.words.includes("överklagas"));
+  assert.ok(f.listedTerms.includes("överklagas"), "keyword terms found in the passage are listed");
+  for (const [s, e] of f.ranges) assert.ok(f.words.includes(text.slice(s, e).toLowerCase()));
+  assert.match(f.rule, /^model\/contestability: sum -?\d+\.\d\d, flagged from -?\d+\.\d\d \(balanced\)/);
+  const x = E.explainFlag(f, r);
+  assert.equal(x.source, "model");
+  assert.equal(x.sum, f.sum);
+  assert.deepEqual(x.words, f.words);
+  assert.equal(x.category.id, "contestability");
+});
+
+test("one detector flag per passage and category, reviewer rules added on top", () => {
+  const r = E.analyse("Personuppgifter och personuppgifter och åter personuppgifter lagras i registret.", [{ term: "registret", category: "privacy" }]);
+  assert.equal(r.flags.filter((f) => f.source === "model" && f.category === "privacy").length, 1);
+  assert.equal(r.flags.filter((f) => f.source === "reviewer").length, 1);
+});
+
+test("an unknown level falls back to balanced", () => {
+  const text = "Personal data about health is combined with the housing register.";
+  assert.deepEqual(E.analyse(text, [], "nonsense").flags.map((f) => f.id), E.analyse(text, [], "balanced").flags.map((f) => f.id));
 });

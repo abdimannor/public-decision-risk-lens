@@ -1,0 +1,927 @@
+{
+ "config": {
+  "minDf": 3,
+  "epochs": 200,
+  "lr": 0.05,
+  "l2": 0.00002,
+  "folds": 5,
+  "kinds": "wbcrt",
+  "ruleScale": 6,
+  "posWeight": 1
+ },
+ "passages": 3055,
+ "thresholds": {
+  "strict": [
+   -1.399,
+   -1.238,
+   -1.285,
+   -0.202,
+   -1.883,
+   -1.187,
+   -0.689,
+   -2.616
+  ],
+  "balanced": [
+   -2.977,
+   -2.52,
+   -2.307,
+   -0.82,
+   -2.119,
+   -2.197,
+   -2.131,
+   -2.674
+  ],
+  "broad": [
+   -3.245,
+   -3.438,
+   -3.059,
+   -1.871,
+   -3.744,
+   -2.644,
+   -2.898,
+   -3.402
+  ]
+ },
+ "rules": {
+  "overall": {
+   "tp": 863,
+   "fp": 1059,
+   "fn": 933,
+   "support": 1796,
+   "precision": 0.449,
+   "recall": 0.481,
+   "f1": 0.464
+  },
+  "perCategory": {
+   "transparency": {
+    "tp": 78,
+    "fp": 254,
+    "fn": 87,
+    "support": 165,
+    "precision": 0.235,
+    "recall": 0.473,
+    "f1": 0.314
+   },
+   "accountability": {
+    "tp": 70,
+    "fp": 116,
+    "fn": 91,
+    "support": 161,
+    "precision": 0.376,
+    "recall": 0.435,
+    "f1": 0.403
+   },
+   "discrimination": {
+    "tp": 119,
+    "fp": 178,
+    "fn": 44,
+    "support": 163,
+    "precision": 0.401,
+    "recall": 0.73,
+    "f1": 0.517
+   },
+   "privacy": {
+    "tp": 424,
+    "fp": 169,
+    "fn": 455,
+    "support": 879,
+    "precision": 0.715,
+    "recall": 0.482,
+    "f1": 0.576
+   },
+   "contestability": {
+    "tp": 54,
+    "fp": 73,
+    "fn": 31,
+    "support": 85,
+    "precision": 0.425,
+    "recall": 0.635,
+    "f1": 0.509
+   },
+   "human-oversight": {
+    "tp": 44,
+    "fp": 65,
+    "fn": 98,
+    "support": 142,
+    "precision": 0.404,
+    "recall": 0.31,
+    "f1": 0.351
+   },
+   "security": {
+    "tp": 62,
+    "fp": 106,
+    "fn": 68,
+    "support": 130,
+    "precision": 0.369,
+    "recall": 0.477,
+    "f1": 0.416
+   },
+   "misuse": {
+    "tp": 12,
+    "fp": 98,
+    "fn": 59,
+    "support": 71,
+    "precision": 0.109,
+    "recall": 0.169,
+    "f1": 0.133
+   }
+  }
+ },
+ "strict": {
+  "overall": {
+   "tp": 982,
+   "fp": 308,
+   "fn": 814,
+   "support": 1796,
+   "precision": 0.761,
+   "recall": 0.547,
+   "f1": 0.636
+  },
+  "perCategory": {
+   "transparency": {
+    "tp": 37,
+    "fp": 37,
+    "fn": 128,
+    "support": 165,
+    "precision": 0.5,
+    "recall": 0.224,
+    "f1": 0.31
+   },
+   "accountability": {
+    "tp": 51,
+    "fp": 33,
+    "fn": 110,
+    "support": 161,
+    "precision": 0.607,
+    "recall": 0.317,
+    "f1": 0.416
+   },
+   "discrimination": {
+    "tp": 94,
+    "fp": 10,
+    "fn": 69,
+    "support": 163,
+    "precision": 0.904,
+    "recall": 0.577,
+    "f1": 0.704
+   },
+   "privacy": {
+    "tp": 639,
+    "fp": 109,
+    "fn": 240,
+    "support": 879,
+    "precision": 0.854,
+    "recall": 0.727,
+    "f1": 0.785
+   },
+   "contestability": {
+    "tp": 44,
+    "fp": 19,
+    "fn": 41,
+    "support": 85,
+    "precision": 0.698,
+    "recall": 0.518,
+    "f1": 0.595
+   },
+   "human-oversight": {
+    "tp": 50,
+    "fp": 20,
+    "fn": 92,
+    "support": 142,
+    "precision": 0.714,
+    "recall": 0.352,
+    "f1": 0.472
+   },
+   "security": {
+    "tp": 48,
+    "fp": 16,
+    "fn": 82,
+    "support": 130,
+    "precision": 0.75,
+    "recall": 0.369,
+    "f1": 0.495
+   },
+   "misuse": {
+    "tp": 19,
+    "fp": 64,
+    "fn": 52,
+    "support": 71,
+    "precision": 0.229,
+    "recall": 0.268,
+    "f1": 0.247
+   }
+  }
+ },
+ "balanced": {
+  "overall": {
+   "tp": 1240,
+   "fp": 768,
+   "fn": 556,
+   "support": 1796,
+   "precision": 0.618,
+   "recall": 0.69,
+   "f1": 0.652
+  },
+  "perCategory": {
+   "transparency": {
+    "tp": 92,
+    "fp": 218,
+    "fn": 73,
+    "support": 165,
+    "precision": 0.297,
+    "recall": 0.558,
+    "f1": 0.387
+   },
+   "accountability": {
+    "tp": 81,
+    "fp": 103,
+    "fn": 80,
+    "support": 161,
+    "precision": 0.44,
+    "recall": 0.503,
+    "f1": 0.47
+   },
+   "discrimination": {
+    "tp": 114,
+    "fp": 29,
+    "fn": 49,
+    "support": 163,
+    "precision": 0.797,
+    "recall": 0.699,
+    "f1": 0.745
+   },
+   "privacy": {
+    "tp": 724,
+    "fp": 190,
+    "fn": 155,
+    "support": 879,
+    "precision": 0.792,
+    "recall": 0.824,
+    "f1": 0.808
+   },
+   "contestability": {
+    "tp": 47,
+    "fp": 23,
+    "fn": 38,
+    "support": 85,
+    "precision": 0.671,
+    "recall": 0.553,
+    "f1": 0.606
+   },
+   "human-oversight": {
+    "tp": 79,
+    "fp": 78,
+    "fn": 63,
+    "support": 142,
+    "precision": 0.503,
+    "recall": 0.556,
+    "f1": 0.528
+   },
+   "security": {
+    "tp": 83,
+    "fp": 57,
+    "fn": 47,
+    "support": 130,
+    "precision": 0.593,
+    "recall": 0.638,
+    "f1": 0.615
+   },
+   "misuse": {
+    "tp": 20,
+    "fp": 70,
+    "fn": 51,
+    "support": 71,
+    "precision": 0.222,
+    "recall": 0.282,
+    "f1": 0.248
+   }
+  }
+ },
+ "broad": {
+  "overall": {
+   "tp": 1440,
+   "fp": 1753,
+   "fn": 356,
+   "support": 1796,
+   "precision": 0.451,
+   "recall": 0.802,
+   "f1": 0.577
+  },
+  "perCategory": {
+   "transparency": {
+    "tp": 102,
+    "fp": 299,
+    "fn": 63,
+    "support": 165,
+    "precision": 0.254,
+    "recall": 0.618,
+    "f1": 0.36
+   },
+   "accountability": {
+    "tp": 113,
+    "fp": 322,
+    "fn": 48,
+    "support": 161,
+    "precision": 0.26,
+    "recall": 0.702,
+    "f1": 0.379
+   },
+   "discrimination": {
+    "tp": 125,
+    "fp": 91,
+    "fn": 38,
+    "support": 163,
+    "precision": 0.579,
+    "recall": 0.767,
+    "f1": 0.66
+   },
+   "privacy": {
+    "tp": 818,
+    "fp": 479,
+    "fn": 61,
+    "support": 879,
+    "precision": 0.631,
+    "recall": 0.931,
+    "f1": 0.752
+   },
+   "contestability": {
+    "tp": 62,
+    "fp": 103,
+    "fn": 23,
+    "support": 85,
+    "precision": 0.376,
+    "recall": 0.729,
+    "f1": 0.496
+   },
+   "human-oversight": {
+    "tp": 89,
+    "fp": 139,
+    "fn": 53,
+    "support": 142,
+    "precision": 0.39,
+    "recall": 0.627,
+    "f1": 0.481
+   },
+   "security": {
+    "tp": 101,
+    "fp": 145,
+    "fn": 29,
+    "support": 130,
+    "precision": 0.411,
+    "recall": 0.777,
+    "f1": 0.537
+   },
+   "misuse": {
+    "tp": 30,
+    "fp": 175,
+    "fn": 41,
+    "support": 71,
+    "precision": 0.146,
+    "recall": 0.423,
+    "f1": 0.217
+   }
+  }
+ },
+ "random passages only": {
+  "rules": {
+   "overall": {
+    "tp": 365,
+    "fp": 454,
+    "fn": 449,
+    "support": 814,
+    "precision": 0.446,
+    "recall": 0.448,
+    "f1": 0.447
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 28,
+     "fp": 103,
+     "fn": 45,
+     "support": 73,
+     "precision": 0.214,
+     "recall": 0.384,
+     "f1": 0.275
+    },
+    "accountability": {
+     "tp": 25,
+     "fp": 43,
+     "fn": 42,
+     "support": 67,
+     "precision": 0.368,
+     "recall": 0.373,
+     "f1": 0.37
+    },
+    "discrimination": {
+     "tp": 65,
+     "fp": 87,
+     "fn": 25,
+     "support": 90,
+     "precision": 0.428,
+     "recall": 0.722,
+     "f1": 0.537
+    },
+    "privacy": {
+     "tp": 173,
+     "fp": 61,
+     "fn": 218,
+     "support": 391,
+     "precision": 0.739,
+     "recall": 0.442,
+     "f1": 0.554
+    },
+    "contestability": {
+     "tp": 24,
+     "fp": 35,
+     "fn": 18,
+     "support": 42,
+     "precision": 0.407,
+     "recall": 0.571,
+     "f1": 0.475
+    },
+    "human-oversight": {
+     "tp": 22,
+     "fp": 32,
+     "fn": 36,
+     "support": 58,
+     "precision": 0.407,
+     "recall": 0.379,
+     "f1": 0.393
+    },
+    "security": {
+     "tp": 26,
+     "fp": 45,
+     "fn": 35,
+     "support": 61,
+     "precision": 0.366,
+     "recall": 0.426,
+     "f1": 0.394
+    },
+    "misuse": {
+     "tp": 2,
+     "fp": 48,
+     "fn": 30,
+     "support": 32,
+     "precision": 0.04,
+     "recall": 0.063,
+     "f1": 0.049
+    }
+   }
+  },
+  "model": {
+   "overall": {
+    "tp": 546,
+    "fp": 331,
+    "fn": 268,
+    "support": 814,
+    "precision": 0.623,
+    "recall": 0.671,
+    "f1": 0.646
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 37,
+     "fp": 95,
+     "fn": 36,
+     "support": 73,
+     "precision": 0.28,
+     "recall": 0.507,
+     "f1": 0.361
+    },
+    "accountability": {
+     "tp": 32,
+     "fp": 41,
+     "fn": 35,
+     "support": 67,
+     "precision": 0.438,
+     "recall": 0.478,
+     "f1": 0.457
+    },
+    "discrimination": {
+     "tp": 61,
+     "fp": 10,
+     "fn": 29,
+     "support": 90,
+     "precision": 0.859,
+     "recall": 0.678,
+     "f1": 0.758
+    },
+    "privacy": {
+     "tp": 309,
+     "fp": 90,
+     "fn": 82,
+     "support": 391,
+     "precision": 0.774,
+     "recall": 0.79,
+     "f1": 0.782
+    },
+    "contestability": {
+     "tp": 20,
+     "fp": 9,
+     "fn": 22,
+     "support": 42,
+     "precision": 0.69,
+     "recall": 0.476,
+     "f1": 0.563
+    },
+    "human-oversight": {
+     "tp": 40,
+     "fp": 34,
+     "fn": 18,
+     "support": 58,
+     "precision": 0.541,
+     "recall": 0.69,
+     "f1": 0.606
+    },
+    "security": {
+     "tp": 42,
+     "fp": 24,
+     "fn": 19,
+     "support": 61,
+     "precision": 0.636,
+     "recall": 0.689,
+     "f1": 0.661
+    },
+    "misuse": {
+     "tp": 5,
+     "fp": 28,
+     "fn": 27,
+     "support": 32,
+     "precision": 0.152,
+     "recall": 0.156,
+     "f1": 0.154
+    }
+   }
+  }
+ },
+ "Swedish": {
+  "rules": {
+   "overall": {
+    "tp": 572,
+    "fp": 649,
+    "fn": 562,
+    "support": 1134,
+    "precision": 0.468,
+    "recall": 0.504,
+    "f1": 0.486
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 46,
+     "fp": 163,
+     "fn": 40,
+     "support": 86,
+     "precision": 0.22,
+     "recall": 0.535,
+     "f1": 0.312
+    },
+    "accountability": {
+     "tp": 43,
+     "fp": 74,
+     "fn": 46,
+     "support": 89,
+     "precision": 0.368,
+     "recall": 0.483,
+     "f1": 0.417
+    },
+    "discrimination": {
+     "tp": 94,
+     "fp": 102,
+     "fn": 17,
+     "support": 111,
+     "precision": 0.48,
+     "recall": 0.847,
+     "f1": 0.612
+    },
+    "privacy": {
+     "tp": 312,
+     "fp": 81,
+     "fn": 361,
+     "support": 673,
+     "precision": 0.794,
+     "recall": 0.464,
+     "f1": 0.585
+    },
+    "contestability": {
+     "tp": 39,
+     "fp": 48,
+     "fn": 16,
+     "support": 55,
+     "precision": 0.448,
+     "recall": 0.709,
+     "f1": 0.549
+    },
+    "human-oversight": {
+     "tp": 8,
+     "fp": 32,
+     "fn": 24,
+     "support": 32,
+     "precision": 0.2,
+     "recall": 0.25,
+     "f1": 0.222
+    },
+    "security": {
+     "tp": 22,
+     "fp": 71,
+     "fn": 17,
+     "support": 39,
+     "precision": 0.237,
+     "recall": 0.564,
+     "f1": 0.333
+    },
+    "misuse": {
+     "tp": 8,
+     "fp": 78,
+     "fn": 41,
+     "support": 49,
+     "precision": 0.093,
+     "recall": 0.163,
+     "f1": 0.119
+    }
+   }
+  },
+  "model": {
+   "overall": {
+    "tp": 832,
+    "fp": 425,
+    "fn": 302,
+    "support": 1134,
+    "precision": 0.662,
+    "recall": 0.734,
+    "f1": 0.696
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 40,
+     "fp": 129,
+     "fn": 46,
+     "support": 86,
+     "precision": 0.237,
+     "recall": 0.465,
+     "f1": 0.314
+    },
+    "accountability": {
+     "tp": 38,
+     "fp": 42,
+     "fn": 51,
+     "support": 89,
+     "precision": 0.475,
+     "recall": 0.427,
+     "f1": 0.45
+    },
+    "discrimination": {
+     "tp": 92,
+     "fp": 16,
+     "fn": 19,
+     "support": 111,
+     "precision": 0.852,
+     "recall": 0.829,
+     "f1": 0.84
+    },
+    "privacy": {
+     "tp": 589,
+     "fp": 141,
+     "fn": 84,
+     "support": 673,
+     "precision": 0.807,
+     "recall": 0.875,
+     "f1": 0.84
+    },
+    "contestability": {
+     "tp": 36,
+     "fp": 17,
+     "fn": 19,
+     "support": 55,
+     "precision": 0.679,
+     "recall": 0.655,
+     "f1": 0.667
+    },
+    "human-oversight": {
+     "tp": 2,
+     "fp": 4,
+     "fn": 30,
+     "support": 32,
+     "precision": 0.333,
+     "recall": 0.063,
+     "f1": 0.105
+    },
+    "security": {
+     "tp": 20,
+     "fp": 11,
+     "fn": 19,
+     "support": 39,
+     "precision": 0.645,
+     "recall": 0.513,
+     "f1": 0.571
+    },
+    "misuse": {
+     "tp": 15,
+     "fp": 65,
+     "fn": 34,
+     "support": 49,
+     "precision": 0.188,
+     "recall": 0.306,
+     "f1": 0.233
+    }
+   }
+  }
+ },
+ "English": {
+  "rules": {
+   "overall": {
+    "tp": 291,
+    "fp": 410,
+    "fn": 371,
+    "support": 662,
+    "precision": 0.415,
+    "recall": 0.44,
+    "f1": 0.427
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 32,
+     "fp": 91,
+     "fn": 47,
+     "support": 79,
+     "precision": 0.26,
+     "recall": 0.405,
+     "f1": 0.317
+    },
+    "accountability": {
+     "tp": 27,
+     "fp": 42,
+     "fn": 45,
+     "support": 72,
+     "precision": 0.391,
+     "recall": 0.375,
+     "f1": 0.383
+    },
+    "discrimination": {
+     "tp": 25,
+     "fp": 76,
+     "fn": 27,
+     "support": 52,
+     "precision": 0.248,
+     "recall": 0.481,
+     "f1": 0.327
+    },
+    "privacy": {
+     "tp": 112,
+     "fp": 88,
+     "fn": 94,
+     "support": 206,
+     "precision": 0.56,
+     "recall": 0.544,
+     "f1": 0.552
+    },
+    "contestability": {
+     "tp": 15,
+     "fp": 25,
+     "fn": 15,
+     "support": 30,
+     "precision": 0.375,
+     "recall": 0.5,
+     "f1": 0.429
+    },
+    "human-oversight": {
+     "tp": 36,
+     "fp": 33,
+     "fn": 74,
+     "support": 110,
+     "precision": 0.522,
+     "recall": 0.327,
+     "f1": 0.402
+    },
+    "security": {
+     "tp": 40,
+     "fp": 35,
+     "fn": 51,
+     "support": 91,
+     "precision": 0.533,
+     "recall": 0.44,
+     "f1": 0.482
+    },
+    "misuse": {
+     "tp": 4,
+     "fp": 20,
+     "fn": 18,
+     "support": 22,
+     "precision": 0.167,
+     "recall": 0.182,
+     "f1": 0.174
+    }
+   }
+  },
+  "model": {
+   "overall": {
+    "tp": 408,
+    "fp": 343,
+    "fn": 254,
+    "support": 662,
+    "precision": 0.543,
+    "recall": 0.616,
+    "f1": 0.577
+   },
+   "perCategory": {
+    "transparency": {
+     "tp": 52,
+     "fp": 89,
+     "fn": 27,
+     "support": 79,
+     "precision": 0.369,
+     "recall": 0.658,
+     "f1": 0.473
+    },
+    "accountability": {
+     "tp": 43,
+     "fp": 61,
+     "fn": 29,
+     "support": 72,
+     "precision": 0.413,
+     "recall": 0.597,
+     "f1": 0.489
+    },
+    "discrimination": {
+     "tp": 22,
+     "fp": 13,
+     "fn": 30,
+     "support": 52,
+     "precision": 0.629,
+     "recall": 0.423,
+     "f1": 0.506
+    },
+    "privacy": {
+     "tp": 135,
+     "fp": 49,
+     "fn": 71,
+     "support": 206,
+     "precision": 0.734,
+     "recall": 0.655,
+     "f1": 0.692
+    },
+    "contestability": {
+     "tp": 11,
+     "fp": 6,
+     "fn": 19,
+     "support": 30,
+     "precision": 0.647,
+     "recall": 0.367,
+     "f1": 0.468
+    },
+    "human-oversight": {
+     "tp": 77,
+     "fp": 74,
+     "fn": 33,
+     "support": 110,
+     "precision": 0.51,
+     "recall": 0.7,
+     "f1": 0.59
+    },
+    "security": {
+     "tp": 63,
+     "fp": 46,
+     "fn": 28,
+     "support": 91,
+     "precision": 0.578,
+     "recall": 0.692,
+     "f1": 0.63
+    },
+    "misuse": {
+     "tp": 5,
+     "fp": 5,
+     "fn": 17,
+     "support": 22,
+     "precision": 0.5,
+     "recall": 0.227,
+     "f1": 0.313
+    }
+   }
+  }
+ },
+ "curve": [
+  {
+   "passages": 382,
+   "f1": 0.381,
+   "precision": 0.303,
+   "recall": 0.511
+  },
+  {
+   "passages": 764,
+   "f1": 0.403,
+   "precision": 0.307,
+   "recall": 0.584
+  },
+  {
+   "passages": 1528,
+   "f1": 0.591,
+   "precision": 0.537,
+   "recall": 0.658
+  },
+  {
+   "passages": 3055,
+   "f1": 0.652,
+   "precision": 0.618,
+   "recall": 0.69
+  }
+ ]
+}

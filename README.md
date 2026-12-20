@@ -1,175 +1,127 @@
 # Public Decision Risk Lens
 
-> Final project for the [Building AI course](https://buildingai.elementsofai.com/).
+A reading aid for people who review public-sector documents about automated systems. It marks the passages a reviewer should read first and shows why. A person decides what each mark means.
 
-Try the prototype: https://abdimannor.github.io/public-decision-risk-lens/prototype/
+**[Open the prototype](https://abdimannor.github.io/public-decision-risk-lens/prototype/)** · [How well it works](https://abdimannor.github.io/public-decision-risk-lens/prototype/evaluation.html) · Swedish and English · runs entirely in the browser
+
+Final project for the [Building AI course](https://buildingai.elementsofai.com/).
+
+![The prototype with a fictional decision loaded: flagged passages on the left, the reviewer's decisions and the explanation of one flag on the right](assets/prototype-review.png)
 
 ## Summary
 
-Public Decision Risk Lens reads a public-sector document before an automated system is introduced (a procurement specification, an impact assessment, a guideline or a law) and marks the passages a reviewer should stop at: where it is unclear who is responsible, whether a person reviews the decision, what data about people is used, or how someone can appeal. Every flag shows the rule that fired, and a person accepts, rejects or contextualises it.
+Before a public authority buys or switches on an automated system, the documents get written: a procurement specification, an impact assessment, an inquiry, a bill. That is when questions are cheap to raise. Public Decision Risk Lens reads such a document and marks the passages that touch one of eight questions a reviewer would ask: who is responsible, whether a person checks the outcome, what personal data is used, whether the decision can be appealed, and four more. The reviewer accepts, rejects or comments on each mark and exports a review log.
 
-It is a concept and a working browser prototype with transparent rules in Swedish and English, evaluated on passages from real Swedish and EU documents. On documents it was not tuned on, about half of its flags point at a real concern, and it finds roughly three in five of the concerns a reviewer would want flagged. The [evaluation](#evaluation) shows where that number comes from and where the tool fails.
-
-![An official public document being signed](assets/policy-signing.jpg)
-
-*An official document-signing process, used here as an illustration of how public decisions become formalised. The project concerns document review, not the institution or people depicted.*
-
-Project status:
-
-- Current stage: concept plus a rule-based prototype, evaluated on four sets of real documents.
-- Future stage: a taxonomy developed with practitioners and tested in real review work.
-- Decision authority: remains human, accountable and open to challenge.
-
-![Public Decision Risk Lens workflow](assets/risk-lens-workflow.svg)
+The tool gives no verdict and scores no one. It is a working prototype, and its limits are measured. On 440 passages from 28 documents it had never seen, 64% of its flags matched what AI annotators had marked, and it found 71% of what they marked. Those annotators are language models working from a written guide. No person has checked their labels yet; a blind sheet for that is in [`labelling/`](labelling/), not yet filled in.
 
 ## Background
 
-Public authorities use digital tools in policy development, procurement, service delivery and administrative decisions. A tool can make decisions more consistent, and it can also make them harder to explain, harder to appeal and harder to attribute to anyone, especially when its purpose, data use, responsibility or limits are left vague in the documents that introduce it.
+Public authorities use automated tools to sort applications, select cases for control and prepare or take decisions. A tool can make decisions more consistent. It can also make them harder to explain, to appeal and to pin on anyone, most of all when the documents that introduce it are vague about purpose, data, responsibility and limits.
 
-The project addresses the moment before a system is procured or deployed, when the documents are still being written and questions are cheap to raise. It does not decide whether a system is lawful, fair or legitimate. It helps a review team find the passages where that question has to be asked, so that professional, legal and democratic judgement is spent where it is needed.
+Review teams read those documents under time pressure, and the relevant sentences are scattered: a line about retention in one chapter, a line about who may overrule the system in another. This project does not try to judge whether a system is lawful or fair. It tries to put the passages where that question has to be asked in front of the people whose job it is to ask it.
 
 ## How is it used?
 
-A policy analyst, procurement officer, data-protection specialist or oversight team opens a document in the prototype. The tool splits it into numbered passages and flags those that touch one of eight categories: transparency, accountability, discrimination, privacy, contestability, human oversight, security and misuse. Each flag is linked to its passage, its category and the rule that fired. The reviewer accepts, rejects or contextualises each flag and writes a note, and the result is an exportable review log. It is a discussion aid with an audit trail, and it never gives a verdict.
+A policy analyst, procurement officer, data protection officer or auditor opens a document in the prototype: pasted text, or a `.txt`, `.md`, `.html`, `.docx` or PDF file. The tool splits it into numbered passages and flags those that touch one of eight categories: transparency, accountability, discrimination, privacy, contestability, human oversight, security and misuse.
 
-### Prototype
+- Each flag names the words that weighed most, shows the sum behind it and the threshold it passed, and repeats the review question for its category.
+- The reviewer gives every flag an accept, a reject or a "contextualise", and a note. The result is a review log in JSON or Markdown and a printable report.
+- Three sensitivity levels trade false alarms against misses, with the measured numbers next to the control. Above each group of flags the tool says how often flags of that kind were right in testing.
+- Topics that never come up in the document (appeal, human review, responsibility, informing the people affected) are listed as a prompt to look in other documents.
+- A reviewer can add a word or phrase to watch for, with a category and a question. Such rules are marked as reviewer-added everywhere and can be shared as a rule pack.
+- Two versions of a document can be compared to see which flags appear, disappear or stay.
 
-The `prototype/` folder has no build step and no external services. Use the [live copy](https://abdimannor.github.io/public-decision-risk-lens/prototype/) or open `prototype/index.html` in a browser. Paste a document, open or drop a `.txt`, `.md`, `.html`, `.docx` or PDF file, or load one of the samples (one fictional text, and real Swedish and EU texts).
+![Workflow: public document, risk lens, human review, review note](assets/risk-lens-workflow.svg)
 
-PDF text is extracted in the browser with a vendored copy of pdf.js (`prototype/vendor/pdfjs/`, Apache-2.0), and each passage keeps its page number in flags and exports. PDF import needs the page served over http (for example `node tests/server.js`), because browsers block module scripts on `file://`. Scanned PDFs without a text layer are not supported (no OCR).
+Documents are processed in the browser. Nothing is uploaded, and a test in this repository fails if the page sends a request anywhere but to its own address. Text, decisions and notes are kept in the browser's local storage so that they survive a reload, and the Clear review button removes them. PDF text is extracted with a vendored copy of pdf.js; scanned PDFs without a text layer are not supported.
 
-All processing stays in the browser. The text, decisions and notes are kept only in the browser's local storage so that they survive a reload; the Clear review button removes them.
+### Run it yourself
 
-What it does:
-
-- highlights words and phrases from a visible taxonomy (`prototype/taxonomy.js`) with English and Swedish patterns for the eight categories;
-- lists each flag by category with the passage, the matched term and the rule that fired;
-- notes topics such as appeal or human review that are absent from the text, as a prompt to check other documents rather than as a finding;
-- tags passages that only mention automation, an algorithm or AI with a neutral "Mentions automation" / "Nämner automatisering" label, which is not a risk flag;
-- lets a reviewer accept, reject or contextualise each flag, write a note, and export the review log as JSON or Markdown;
-- shows a risk map of the whole document, one row per category and one cell per passage, with counts per category (counts are matches, not severity);
-- prints an A4 review report with the flags, decisions, notes and the advisory notice, and shows a summary card with counts by decision and category.
-
-What it does not do: it does not understand context, judge lawfulness or fairness, score people or make decisions. It will miss risks and flag ordinary language.
-
-### Reviewer tools
-
-- Own rules. A reviewer can add a term or phrase, pick a category and write a review question. The rule runs at once next to the built-in taxonomy. Its flags carry a "Reviewer-added" badge and a `reviewer-added/...` rule text in the JSON and Markdown logs and the printed report. Rules are saved in the browser and can be exported or imported as a JSON rule pack.
-- Two versions compared. Paste or load an earlier and a revised version. Flags are paired by rule and by shared words in the passage (at least half), and listed as appearing, disappearing or persisting. A flag that disappears may only mean the wording changed, so a reviewer reads both passages.
-- Why this flag? Each flag opens an explanation: the exact rule, the matched words in context, the category description and guiding question, and the absence checks for the same category with their status.
-- Swedish or English. The interface, categories, review questions, absence checks, printed report and export headings come in both languages. Swedish is the default when the browser asks for Swedish, and the language button is remembered. Trigger patterns are the same in both languages.
-- Keyboard. `j` and `k` move between flags; `a`, `r` and `c` accept, reject or contextualise; `n` opens the note; `?` shows the shortcuts. Keys are ignored while typing in a text field.
-- Progress meter. A sticky meter counts reviewed flags overall and per category, with a button to jump to the next flag without a decision. It counts decisions, not risk.
-
-### Run the tests
+The prototype has no build step.
 
 ```
 npm install
-npm test                 # 51 unit tests: engine, file import, evaluation floors, model experiment
-npx playwright test      # browser tests in Chromium, Firefox and WebKit (npm run test:e2e)
-npm run eval             # precision and recall on the tuning set; add a set name: heldout, test2, test3, test4
-npm run agreement        # agreement between the three annotators (add test4 for that set)
-npm run model:cv         # the learned-model experiment, about 25 seconds
+node tests/server.js          # then open http://127.0.0.1:4173/prototype/
+npm test                      # 70 unit tests
+npx playwright test           # 39 browser tests in Chromium, Firefox and WebKit
+npm run eval                  # the measurement on test5; add test3, test4, --level strict, --keywords, --errors
 ```
-
-The evaluation tests fail if a frozen test set falls below its one-time measurement, so a rule change that makes the tool worse on unseen documents does not pass.
 
 ## Data sources and AI methods
 
-The prototype ships three samples in a Load sample menu. One is fictional. Two are verbatim excerpts from official texts, with title, issuing body, date, document number, source URL, retrieval date and reuse basis shown in the interface, the exports and the printed report:
+The detector is one small linear model per category. A passage is turned into the words, word pairs and four-letter word fragments it contains, plus the hits from a list of keyword rules. Each of those has a learned weight per category. The weights are added up, and the category is flagged when the sum passes a threshold. The whole model is one file of numbers that the browser loads with the page.
 
-- Förvaltningslag (2017:900), 28 to 33 §§ (Myndighetens beslut), SFS 2017:900, consolidated text from Sveriges riksdag: https://data.riksdagen.se/dokument/sfs-2017-900.text. Swedish statutes are not protected by copyright (9 § upphovsrättslagen).
-- Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 14 (Human oversight) and Article 86 (Right to explanation of individual decision-making), from EUR-Lex: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689. Reusable under Commission Decision 2011/833/EU; only the Official Journal text is authentic.
+That design follows from two constraints. Documents must not leave the reviewer's computer, which rules out a hosted language model. And a reviewer must be able to see why a passage was flagged, which a plain sum allows: the tool shows the words that pushed it over the line.
 
-Each excerpt was checked word for word against the source text (whitespace normalised) before it was added. The evaluation sets add passages from 30 further documents, listed under [Evaluation](#evaluation) and on the evaluation page.
+Training data: 124 public documents were fetched from the Riksdag's open data, GOV.UK and the EU Publications Office: government inquiries, bills, committee reports, audit reports, EU regulations and directives, UK guidance, and UK records of algorithmic tools in use. A quarter of the document families were set aside for testing before anything was read. From the rest, 3,055 passages were drawn and labelled by an AI annotator (Claude Sonnet) following the [annotation guide](docs/annotation-guide.md). The guide's central rule is that a passage which only mentions automation, an algorithm or AI is not a concern by itself.
 
-The method is transparent pattern matching, chosen so that a reviewer can always see why a passage was flagged. Broad words only flag together with a cue for the actual concern in the same passage: "profiling" or "GDPR" alone is a mention, and "ansvar" needs a sign that responsibility is unclear, shared, shifted or tied to an error. The categories and what counts as a concern are defined in the [annotation guide](docs/annotation-guide.md). Its central rule is that a passage which only mentions automation, an algorithm, a model or AI is not a transparency or human-oversight concern by itself.
+Until December 2026 the tool was the keyword list alone. Four rounds of tuning took it to 87% precision and recall on the passages it was tuned on, while every fresh set of documents came back at 42 to 48% precision. An error analysis showed why: of the 34 concerns the rules missed on two fresh sets, 32 were in passages that contained none of the category's trigger words, and the 58 false alarms were spread over 30 different terms. The keyword list is now one of the model's inputs.
 
-A small learned model was tried next to the rules: one logistic regression per category on word and character n-grams, scored with leave-one-document-out cross-validation over 140 labelled passages from 25 documents. It did worse than the rules on every summary row (micro F1 32% against 67% across all passages, 31% against 54% on test3 alone, the only slice the rules were not tuned on), and adding it to the rules bought recall at a large cost in precision. It is not shipped. Method and numbers: [docs/model-experiment.md](docs/model-experiment.md).
+Two alternatives were tried and left out. The same kind of model trained on 140 passages did worse than the rules. A small multilingual sentence encoder did worse than the linear model on the same data and would have been a 118 MB download. Both are written up in [`research/`](research/README.md), where every step from fetching the documents to the model file can be run again.
 
-A later version could use retrieval or a language model, but only where every output keeps its source reference, a confidence indicator, a review log and a mandatory human decision. The project must not score citizens, determine eligibility, infer protected characteristics or make final decisions about individuals.
+The tool ships with three samples: one fictional decision written for the project, and two verbatim excerpts from official texts with full source details shown in the interface: Förvaltningslagen (2017:900) 28 to 33 §§ from the Riksdag, and Articles 14 and 86 of the EU AI Act from EUR-Lex.
 
 ## Evaluation
 
-The unit of evaluation is a (passage, category) pair. A flag is right when the annotators say the category applies to the passage. Per-category numbers, the full error lists and the method are on the [evaluation page](https://abdimannor.github.io/public-decision-risk-lens/prototype/evaluation.html) (`prototype/evaluation.html`).
+The unit is a category on a passage. Precision is the share of the tool's flags that the annotators agree with. Recall is the share of the annotators' labels that the tool found. The [evaluation page](https://abdimannor.github.io/public-decision-risk-lens/prototype/evaluation.html) has the per-category tables, the method and the sources, and is generated from the data in this repository.
 
-### The honest estimate
+The test set, `test5`, is 440 passages from the 28 documents that were set aside. Nobody picked the passages: 298 were drawn at random and 142 from passages that hold a broad topic word. Three AI annotators with different instructions labelled each passage, and a label counts when two of three gave it (286 labels, Fleiss' kappa 0.84).
 
-Two fresh test sets were labelled by three independent annotators against the annotation guide, without the engine, and a label counts when two of three give it. The annotators are AI instances with different instructions, not people, and annotators that share a model agree more than people would.
+| On test5 | Flags | Right | False alarms | Missed | Precision | Recall |
+|---|---:|---:|---:|---:|---:|---:|
+| Keyword rules alone, as the tool was before | 284 | 151 | 133 | 135 | 53% | 53% |
+| Detector, strict level | 200 | 161 | 39 | 125 | 81% | 56% |
+| Detector, balanced level (default) | 319 | 204 | 115 | 82 | 64% | 71% |
+| Detector, broad level | 487 | 225 | 262 | 61 | 46% | 79% |
 
-| Set | Documents | Passages | Labels | Agreement (Fleiss' kappa) | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| test3, scored once | 9 | 30 | 40 | 0.93 | 48% | 63% | 54% |
-| test4, scored once | 8 | 30 | 47 | 0.84 | 45% | 57% | 50% |
+The numbers come with four caveats.
 
-test3 includes two Swedish court rulings on automated decisions, Arbetsförmedlingen's profiling model and three UK reports on the 2020 grading algorithm and AI in public life. test4 includes JO's review of Domstolsverket's DiBa system, two Irish Data Protection Commission decisions on council surveillance, the UK Public Accounts Committee report on AI in government and the EDPS note on explainable AI.
+- The labels were set by AI annotators, who share a model and agree with each other more than people would. How a lawyer or a caseworker would label the same passages is not known yet.
+- The set was scored twice. The first scoring of the finished model gave 204 right, 113 false alarms and 82 missed. A fix for headings and one-line passages was then added, chosen on older development sets, and the second scoring gave 115 false alarms. The table shows the second.
+- Five test passages have a near-identical twin in the training data, because two documents quote the same law. Without those five the default level has precision 65% and recall 71%.
+- 28 documents are a small sample. Resampling whole documents puts precision between 54 and 72% and recall between 62 and 78% in 95% of the draws.
 
-The two sets agree: on documents it has not seen, about half of the tool's flags point at a real concern, and it finds roughly three in five of the concerns a reviewer would want flagged. The current engine adds a round of rules for human oversight and accountability (below) that was developed on a branch without test3 or test4. With it, test3 scores 48% precision and 65% recall, and test4 47% and 57%. Those are second scorings, so the one-time numbers in the table remain the ones to quote.
-
-Agreement is lowest where the guide's line is hardest to draw. On test3 accountability has kappa 0.73. On test4 security (0.64) and accountability (0.65) are lowest but have few labels, and transparency, with 15 labels, sits at 0.69, because texts about explainability fall right on the line between a mention and a concern. `npm run agreement` recomputes the numbers from `prototype/eval/annotations/`.
+On two older sets of 30 hand-picked excerpts each (court rulings, ombudsman and supervisory decisions, UK and EU reports), the detector has precision 62% and 61% against the rules' 48% and 47%, with recall about the same (65% and 60%).
 
 ### Where it fails
 
-Most false alarms come from broad stems that fire on mere mentions: "automatiser", "AI system", "ansvar", "överklag", "säkerhet". A JO decision that mentions "medborgarskapsärenden" is flagged for discrimination. A court ruling that says a case was handled by a "handläggare" is flagged for human oversight. Misuse is never found on the fresh sets (0 of 3 labels), and on test4 contestability and human oversight are found only one time in three. A keyword rule cannot tell a law that guarantees an appeal from a document that removes one.
-
-### How the numbers got here
-
-The project went through several rounds, and each round used up a test set:
-
-| Set | Annotators | Passages | Labels | Precision | Recall | Status |
-|---|---|---:|---:|---:|---:|---|
-| Tuning (the three samples), after the first error analysis | one | 54 | 51 | 82% (76% before) | 73% (51% before) | development |
-| Held-out (7 new documents), first score | one | 30 | 57 | 44% | 72% | honest at the time |
-| test2 (6 further documents), engine before the precision round | one | 26 | 43 | 36% | 63% | |
-| Tuning, after the precision round | one | 54 | 51 | 84% | 71% | development |
-| Held-out, after the precision round | one | 30 | 57 | 65% | 82% | development |
-| test2, after the precision round, scored once | one | 26 | 43 | 42% | 72% | honest at the time |
-| Tuning, relabelled against the guide | one | 54 | 47 | 89% | 66% | development |
-| Held-out, after the guide | one | 30 | 57 | 69% | 82% | development |
-| test2, after the guide, old labels | one | 26 | 43 | 48% | 70% | scored a second time |
-| test2, relabelled by three annotators | three | 26 | 45 | 53% | 73% | development |
-
-On the held-out set recall held and precision fell from the tuning numbers, because broad stems ("kontroll"/"control", "profiling", "automatiser", "GDPR") fired on mere mentions. The precision round added the context cues described above and removed "control" from misuse. The annotation guide then made explicit that a bare mention is not a concern, and four tuning labels were removed after re-reading (none on held-out; see [the relabel log](docs/relabel-log.md)). Every set in this table has been used for development, so none of these numbers is an estimate for new documents. That is why test3 and test4 exist.
-
-Round 4 taught human oversight to fire when a passage says a case is decided or examined without a person, or describes how much is reviewed by hand; "handläggare" and "oversight" now need a review cue nearby. Accountability words need a cue that responsibility is unclear, shared, shifted or tied to an error, not just a named body. Development numbers (all three sets used):
-
-| Set | Labels | Overall P / R before | Overall P / R after | Accountability P / R | Human oversight P / R |
-| --- | ---: | --- | --- | --- | --- |
-| Tuning (gold) | 47 | 89% / 66% | 87% / 87% | 100% / 22% to 82% / 100% | 86% / 67% to 90% / 100% |
-| Held-out (development) | 57 | 69% / 82% | 70% / 86% | 83% / 63% to 86% / 75% | 75% / 92% to 76% / 100% |
-| test2 (development in this round) | 43 | 48% / 70% | 52% / 74% | 33% / 20% to 75% / 60% | 50% / 100% to 56% / 100% |
-
-### Held-out sources
-
-Swedish documents are reused under 9 § upphovsrättslagen, EU documents under Commission Decision 2011/833/EU. The sources for test2, test3 and test4 are listed in their JSON files and on the evaluation page.
-
-- [JO, dnr 4778-2006 (2008-01-21): Ett fel i Försäkringskassans automatiserade behandling ...](https://www.jo.se/besluten/ett-fel-i-forsakringskassans-automatiserade-behandling-av-ett-arende-om-sjukpenninggrundande-inkomst-fick-till-foljd-att-den-forsakrade-aterkallade-ett-overklagande-varigenom-hon-fororsakades-en-ratt/) (2 passages)
-- [JO, dnr 3232-2023 (2023-06-19): En undersökning av hur 11 och 12 §§ förvaltningslagen tillämpas](https://www.jo.se/besluten/en-undersokning-av-hur-11-och-12-%c2%a7%c2%a7-forvaltningslagen-tillampas-hos-nagra-olika-myndigheter/) (3 passages)
-- [JO, dnr R 32-2024 (2024-05-02): Yttrande över Skatteverkets promemoria om uppgift om beslutsfattare](https://www.jo.se/app/uploads/2024/05/remissyttrande-r-32-2024.pdf) (1 passage)
-- [Riksrevisionen, RiR 2020:22: Automatiserat beslutsfattande i statsförvaltningen](https://www.riksrevisionen.se/download/18.2008b69c18bd0f6ed3f2a460/1605694925646/RiR%202020_22%20Anpassad.pdf) (7 passages)
-- [IMY, IMY-2024-9162: GDPR vid användning av generativ AI](https://www.imy.se/globalassets/dokument/rapporter/gdpr-vid-anvandning-av-generativ-ai_imy-2024-9162.pdf) (4 passages)
-- [Article 29 Working Party, WP251rev.01: Guidelines on automated individual decision-making and profiling](https://ec.europa.eu/newsroom/article29/redirection/document/49826) (11 passages)
-- [European Ombudsman, SI/4/2024/MIK (2024-12-05): Closing note on how the Commission decides on and uses AI](https://www.ombudsman.europa.eu/en/doc/closing-note/en/196934) (2 passages)
+- Misuse is mostly missed: 2 of 15 labels found on test5.
+- Transparency flags are wrong more often than right (38% precision). Swedish words with two senses cause much of it: "underrättelse" means both a notice to a party and intelligence.
+- Security and human oversight flags are right about half the time.
+- The detector does not read. Two AI annotators agree with each other at an F1 of 82 to 89% (F1 balances precision and recall), and the detector reaches 67% against their majority. It sees which words are in a passage and cannot tell a law that guarantees an appeal from a decision that removes one.
+- It was trained on paragraphs of Swedish and English official prose. Headings, lists, court rulings and other languages are where it is least reliable.
 
 ## Challenges
 
-Institutional risk cannot be reduced to keywords or a model score. The evaluation shows the cost directly: half of the flags on new documents are false alarms, and two in five real concerns are missed. A tool like this can also reproduce the assumptions in its own taxonomy, and public documents often leave out the operational practices, datasets and informal routines that shape real outcomes.
+A flag is a prompt to read, and the tool cannot establish that a system is lawful, fair or legitimate. Legal review, the views of the people affected and democratic accountability stay necessary whatever it marks.
 
-The labels come from AI annotators working from a written guide. Agreement between them is high, but people who do this work, and people affected by the decisions, may draw the line between a mention and a concern somewhere else.
+A tool like this can also narrow attention. Its eight categories are a first draft and one way of dividing the subject, and a reviewer who trusts the flags may read the unflagged passages less carefully. With recall at 71% that matters: about three concerns in ten are in passages the tool leaves alone. Public documents also leave out much of what shapes real outcomes, such as daily routines, the data as it actually looks, and informal practice.
 
-The project cannot establish that a policy or system is lawful, fair or legitimate. Legal review, the perspectives of affected groups and democratic accountability remain necessary throughout.
+The numbers rest on AI annotators. That made it possible to label thousands of passages, and it means the detector has learned one model's reading of a written guide.
 
 ## What next?
 
-The next step is to develop the taxonomy with public-sector practitioners, legal experts and affected groups, and to replace the AI annotators with people: a set labelled by reviewers who do this work, with their agreement measured the same way. That set would also show whether the tool is useful in practice, which precision and recall alone cannot show: does a review with the tool find more, or the same in less time?
+1. A human check. The [labelling sheet](labelling/Instruktioner.md) holds 48 blind passages from test5. Filling it in gives the first measure of how far a person and the AI annotators agree, and of how the tool does with a person's labels as the key.
+2. Reviewers who do this work. The categories and the guide should be developed with public-sector practitioners, lawyers and people affected by automated decisions. The question that precision and recall cannot answer is whether a review with the tool finds more, or the same in less time.
+3. More labelled passages. The detector was still improving when the labelled data ran out, and misuse and transparency need examples most.
+4. Reading, within the same limits. Closing the gap to the annotators takes a model that reads a passage. That is only worth doing if the documents still stay on the reviewer's computer and every flag still explains itself.
 
-On the engine, the weak categories are clear from the fresh sets: misuse, contestability and human oversight. Each needs rules that read what a passage says about people and procedure, not just which words it contains.
+Any pilot should stay advisory and low-risk. The tool should never score citizens, determine eligibility, infer protected characteristics or take a decision about a person.
 
-Any pilot should remain low-risk and advisory. It should strengthen review and accountability, and never replace public authority, individual due process or the right to challenge a decision.
+## Repository
+
+| Path | What is there |
+|---|---|
+| `prototype/` | The tool: `index.html`, the engine, the detector and its weights (`model.js`), the evaluation page |
+| `prototype/eval/` | The labelled sets, the raw annotations and the scoring scripts |
+| `research/` | Fetching, sampling, labelling, training and the experiments, with a [README](research/README.md) |
+| `labelling/` | The blind sheet for a human check, instructions in Swedish, and its scoring script |
+| `docs/` | The annotation guide and notes from earlier rounds |
+| `tests/` | Browser tests |
 
 ## Acknowledgments
 
-- The workflow diagram in `assets/risk-lens-workflow.svg` was made for this project and is covered by this repository's [CC BY 4.0 licence](LICENSE).
-- The illustrative photograph, [*Signing of the General Appropriations Act of 2025 A*](https://commons.wikimedia.org/wiki/File:Signing_of_the_General_Appropriations_Act_of_2025_A.jpg), is by the Philippine Presidential Communications Office and is marked Public Domain on Wikimedia Commons. It is used only as a general illustration of official document-signing.
-- pdf.js is vendored under Apache-2.0 in `prototype/vendor/pdfjs/`. No other external code is included.
-- The evaluation sets in `prototype/eval/` hold short verbatim excerpts from the public documents listed above and in each file.
+- The project started as the final assignment of the [Building AI](https://buildingai.elementsofai.com/) course.
+- Training and test passages are short excerpts from public documents: Swedish official documents (9 § upphovsrättslagen), GOV.UK content (Open Government Licence v3.0) and EU documents (Commission Decision 2011/833/EU). Every source is listed in `research/sources.json` and in the files in `prototype/eval/`.
+- [pdf.js](https://mozilla.github.io/pdf.js/) is vendored under Apache-2.0 in `prototype/vendor/pdfjs/`. No other external code is included.
+- This repository is licensed under [CC BY 4.0](LICENSE).

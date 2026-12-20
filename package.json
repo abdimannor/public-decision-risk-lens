@@ -3,11 +3,14 @@
   "private": true,
   "license": "CC-BY-4.0",
   "scripts": {
-    "test": "node --test prototype/engine.test.js prototype/fileimport.test.js prototype/eval/eval.test.mjs prototype/model/model.test.mjs",
+    "test": "node --test prototype/engine.test.js prototype/fileimport.test.js prototype/eval/eval.test.mjs research/train.test.mjs labelling/score.test.mjs",
     "test:e2e": "playwright test",
     "eval": "node prototype/eval/evaluate.mjs",
+    "eval:page": "node research/build_evaluation_page.mjs",
     "agreement": "node prototype/eval/agreement.mjs",
-    "model:cv": "node prototype/model/train.mjs"
+    "diagnose": "node research/diagnose.mjs",
+    "train": "node research/train.mjs --curve --export",
+    "labelling:score": "node labelling/score.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",

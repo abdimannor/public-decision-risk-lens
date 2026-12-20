@@ -41,7 +41,11 @@ button, .file {
   border: 1px solid var(--accent); background: var(--surface); color: var(--accent); margin: 0;
 }
 button.primary { background: var(--accent); color: var(--accent-ink); }
-.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+/* The real file input is invisible and takes no clicks itself: the label opens the
+   picker. Without pointer-events: none its native button can spill over the next
+   control in WebKit on Linux and swallow that control's clicks. */
+.file { position: relative; }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
 .file:focus-within { outline: 3px solid var(--mark-focus); outline-offset: 2px; }
 :focus-visible { outline: 3px solid var(--mark-focus); outline-offset: 2px; }
 .status { color: var(--muted); min-height: 1.5em; }
